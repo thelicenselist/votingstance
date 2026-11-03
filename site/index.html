@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A party-blind ballot guide for Afton, Minnesota. It's their stance, not their names.">
+<meta name="referrer" content="no-referrer">
+<title>Voting Stance</title>
+<style>
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/public-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/public-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/public-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/public-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/source-serif-4-latin-700-normal.woff2) format("woff2")}
+/* Layout: one narrow reading column of races; a slide-up sheet for each candidate's deep dive and chat. Ballot-oval letters mark candidates. */
+:root{
+  --bg:#F4F6F4; --surface:#FFFFFF; --sunk:#EAEEEC; --ink:#1C2A2C; --muted:#56676A; --line:#D5DDDA;
+  --accent:#1F5E5A; --accent-ink:#FFFFFF; --mark:#D99A22;
+  --good:#2E7A4C; --warn:#9A6412; --bad:#A4492B; --none:#6C7A7C;
+  --display:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --body:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#101716; --surface:#172120; --sunk:#1D2928; --ink:#E4ECEA; --muted:#9BACA8; --line:#2B3836;
+  --accent:#7CC6BC; --accent-ink:#0E1716; --mark:#E8B54A;
+  --good:#6FC28D; --warn:#E0A54A; --bad:#E58A6A; --none:#98A7A4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#101716; --surface:#172120; --sunk:#1D2928; --ink:#E4ECEA; --muted:#9BACA8; --line:#2B3836;
+  --accent:#7CC6BC; --accent-ink:#0E1716; --mark:#E8B54A;
+  --good:#6FC28D; --warn:#E0A54A; --bad:#E58A6A; --none:#98A7A4; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.55}
+html.big{font-size:120%}
+.a11y{display:flex;flex-wrap:wrap;gap:8px}
+.talk-row{display:flex;gap:8px;align-items:stretch}
+.talk-row input{flex:1;min-width:0}
+.talk.on{background:var(--mark);border-color:var(--mark);color:#1C2A2C}
+.say,.big-btn{font-size:.85rem;padding:6px 12px}
+.race-head .say{justify-self:start;margin-top:4px}
+.toast{position:fixed;left:max(16px, env(safe-area-inset-left, 0px));right:max(16px, env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px;font-size:.9rem;max-width:620px;margin:0 auto}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 64px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(1.9rem,6vw,2.6rem)}
+h2{font-size:1.35rem}
+h3{font-size:1.1rem}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+header.top{display:grid;gap:10px;margin-bottom:24px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.rule{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.lede{color:var(--muted);max-width:62ch}
+.tagline{font-family:var(--display);font-style:italic;font-size:1.15rem;color:var(--accent);margin-top:-4px}
+.notice{font-size:.9rem;background:var(--sunk);border-radius:var(--radius);padding:12px 14px;color:var(--ink)}
+.races{display:grid;gap:18px}
+.race{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;display:grid;gap:14px}
+.race-head{display:grid;gap:4px}
+.race-note{font-size:.88rem;color:var(--muted)}
+.cands{display:grid;gap:10px}
+.cand{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border-radius:8px;background:var(--sunk)}
+.oval{width:44px;height:30px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.95rem;flex:none;background:transparent;color:var(--ink);padding:0}
+.cand{cursor:pointer}
+.cand.picked{box-shadow:0 0 0 2px var(--mark) inset}
+.pick[aria-pressed="true"]{background:var(--mark);border-color:var(--mark);color:#1C2A2C}
+.pick-tag{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--warn)}
+.cand-actions{display:flex;flex-wrap:wrap;gap:8px}
+.yn{display:flex;gap:10px;flex-wrap:wrap}
+.yn-btn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700}
+.yn-btn .oval{width:32px;height:22px}
+.yn-btn[aria-pressed="true"]{border-color:var(--mark);box-shadow:0 0 0 2px var(--mark) inset}
+.yn-btn[aria-pressed="true"] .oval{background:var(--mark);border-color:var(--mark)}
+.cand-body{display:grid;gap:8px;min-width:0}
+.cand-name{font-weight:700}
+.cand-name .real{font-weight:600;color:var(--muted);font-size:.9rem}
+.cand-sum{font-size:.95rem}
+.btn{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:8px;padding:7px 12px;font-weight:600;font-size:.9rem;justify-self:start}
+.btn.solid{background:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.qcard{display:grid;gap:10px}
+.qrow{display:grid;gap:4px}
+.qrow b{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.reveal{margin-top:28px;background:var(--surface);border:2px dashed var(--line);border-radius:var(--radius);padding:20px 16px;display:grid;gap:12px}
+.key{display:grid;gap:6px}
+.key-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.key-row span:first-child{color:var(--muted)}
+.key-row.flip-row{grid-template-columns:1fr;border-bottom:2px dashed var(--line);padding-top:12px}
+.key-row.flip-row span:first-child{color:var(--accent);font-weight:700}
+.flipcard{border-style:dashed}
+.flipcard h2{color:var(--accent)}
+.foot{margin-top:28px;font-size:.85rem;color:var(--muted);display:grid;gap:6px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,18,17,.55);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:92%;background:var(--bg);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+@media (min-width:820px){.sheet{left:50%;transform:translateX(-50%);width:760px;bottom:16px;border-radius:16px;max-height:88%}}
+.sheet-head{display:flex;align-items:center;gap:12px;padding:14px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px));border-bottom:1px solid var(--line)}
+.sheet-head .grow{flex:1;min-width:0}
+.close{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 12px;font-weight:600}
+.sheet-body{overflow-y:auto;padding:16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));display:grid;gap:20px}
+.section{display:grid;gap:10px}
+.issue{display:grid;gap:4px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.issue-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.issue-top strong{font-size:.95rem}
+.chip{font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid currentColor}
+.c-own{color:var(--good)}
+.c-news{color:var(--warn)}
+.c-none{color:var(--none)}
+.c-unchecked{color:var(--none);border-style:dashed}
+.v-accurate{color:var(--good)} .v-mostly{color:var(--good)} .v-misleading{color:var(--bad)} .v-false{color:var(--bad)} .v-cant{color:var(--none)}
+.issue p{font-size:.93rem}
+.issue p.src-line{font-size:.78rem;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.src-line a{color:var(--muted);text-decoration:underline}
+.src-line .count{font-weight:700;color:var(--ink)}
+.src-line .lean{font-style:italic}
+.srcs{display:grid;gap:4px;font-size:.88rem;padding-left:18px;margin:0}
+.srcs a{overflow-wrap:anywhere}
+.chat{display:grid;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.log{display:grid;gap:10px}
+.msg{padding:10px 12px;border-radius:10px;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{background:var(--accent);color:var(--accent-ink);justify-self:end;max-width:90%}
+.msg.bot{background:var(--sunk);justify-self:start;max-width:95%}
+.msg-tools{display:flex;gap:8px;margin-top:6px}
+.mini{border:none;background:none;color:var(--accent);font-weight:600;font-size:.82rem;padding:0;text-decoration:underline}
+.ask{display:grid;gap:8px}
+input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px}
+input[type=text]:focus-visible,select:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+textarea{width:100%;min-height:64px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+.ask-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{font-size:.82rem;color:var(--muted)}
+.intro{display:grid;gap:20px;padding-block:12px 40px}
+.step{display:grid;gap:14px;max-width:620px}
+.privacy{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:8px}
+.privacy h2{font-size:1.1rem}
+.privacy ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:.95rem}
+.step-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:12px}
+.opt .oval{width:36px;height:24px;font-size:.85rem}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.opt[aria-pressed="true"] .oval{background:var(--mark);border-color:var(--mark);color:#1C2A2C}
+.mine{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:4px}
+.mine-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.match-box{display:grid;gap:8px}
+.match-out{white-space:pre-wrap;font-size:.93rem;background:var(--sunk);border-radius:8px;padding:12px}
+.top-issue{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.starters{display:flex;flex-wrap:wrap;gap:6px}
+.starter{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:.82rem}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}to{opacity:1}}@media (min-width:820px){@keyframes up{from{transform:translate(-50%,24px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<section id="intro" class="intro" aria-live="polite">
+  <div class="a11y"><button class="btn say" type="button" data-say="visible-step">Read out loud</button><button class="btn big-btn" type="button">Bigger text</button></div>
+  <div class="step" id="stepWelcome">
+    <span class="eyebrow">A party-blind ballot guide</span>
+    <h1>Voting Stance</h1>
+    <p class="tagline">It's their stance, not their names.</p>
+    <p class="lede">Answer a few quick questions about what matters to you. Then see every candidate by what they stand for, with names hidden until the end and no party labels anywhere.</p>
+    <div class="privacy">
+      <h2>Your privacy</h2>
+      <ul>
+        <li>We never ask for your name, email or address.</li>
+        <li>Your answers stay on your device. They are not saved, and they are gone when you close the page.</li>
+        <li>Nothing about how you vote is collected or sent to us.</li>
+      </ul>
+    </div>
+    <div class="step-actions"><button class="btn solid" type="button" id="startBtn">Start</button><button class="btn" type="button" id="skipAllBtn">Skip to the ballot</button></div>
+  </div>
+
+  <div class="step" id="stepWhere" hidden>
+    <span class="eyebrow">Step 1 of 2</span>
+    <h2>Where do you vote?</h2>
+    <p class="lede">Pick your town. We only need the town, never your street address.</p>
+    <label class="hint" for="townPick">Type your town or ZIP code. To talk instead, tap the microphone on your phone's keyboard.</label>
+    <div class="talk-row"><input id="townPick" type="text" list="towns" autocomplete="off" placeholder="For example: Afton"><button class="btn talk" type="button" data-target="#townPick">Talk</button></div>
+    <datalist id="towns"><option value="Afton, Minnesota"></option></datalist>
+    <p class="notice" id="townOk" hidden>Found it: Afton, Minnesota (Washington County). This is the Nov 3, 2026 ballot.</p>
+    <p class="notice" id="townNote" hidden>Voting Stance only covers Afton's Nov 3, 2026 ballot for now. You can still go through it as an example.</p>
+    <div class="step-actions"><button class="btn solid" type="button" id="whereNext">Next</button><button class="btn" type="button" id="whereBack">Back</button></div>
+  </div>
+
+  <div class="step" id="stepQ" hidden>
+    <span class="eyebrow" id="qCount">Step 2 of 2 · Question 1</span>
+    <h2 id="qText">Question</h2>
+    <p class="hint" id="qHint"></p>
+    <div class="opts" id="qOpts" role="group" aria-labelledby="qText"></div>
+    <label class="hint" for="qOwn">Or say it in your own words. Type, or tap your keyboard's microphone to talk.</label>
+    <textarea id="qOwn" placeholder="Your own words (optional)"></textarea>
+    <button class="btn talk" type="button" data-target="#qOwn" style="justify-self:start">Talk</button>
+    <div class="step-actions"><button class="btn solid" type="button" id="qNext">Next</button><button class="btn" type="button" id="qSkip">Skip this one</button><button class="btn" type="button" id="qBack">Back</button></div>
+  </div>
+</section>
+
+<div id="guide" hidden>
+  <header class="top">
+    <div class="a11y"><button class="btn say" type="button" data-say="header">Read out loud</button><button class="btn big-btn" type="button">Bigger text</button></div>
+    <span class="eyebrow">Afton, Minnesota · Washington County · General election, Nov 3, 2026</span>
+    <h1>Voting Stance</h1>
+    <p class="tagline">It's their stance, not their names.</p>
+    <p class="lede">Every candidate is a letter. Read what they stand for first. Names come at the very bottom. Party never shows.</p>
+    <div class="rules">
+      <span class="rule">Stances first</span>
+      <span class="rule">Names last</span>
+      <span class="rule">No party labels</span>
+      <span class="rule">Every point has a source</span>
+    </div>
+    <div class="mine" id="mine" hidden><div class="mine-top"><strong>Your answers</strong><button class="mini" type="button" id="redoBtn">Change my answers</button></div><p class="hint" id="mineList"></p><p class="hint">Kept on this device only. Gone when you close the page.</p></div>
+    <p class="notice">Tap a candidate's <b>letter oval</b> to pick them. Your picks build a cheat sheet at the bottom.</p>
+    <p class="notice" id="chatNotice">Tap <b>Deep dive</b> on any candidate to see every stance, fact-check and source,. Tap <b>Talk</b> to speak instead of type. Your browser will ask to use the microphone.</p>
+    <p class="notice" id="orderNotice"><b>Same order as your ballot.</b> The offices below follow Afton's official sample ballot, top to bottom, front then back. Inside each race, Minnesota prints the names in a different order in each precinct, so Candidate A is not always first on your ballot. Your cheat sheet can show the names so you can find them.</p>
+  </header>
+
+  <main class="races" id="races"></main>
+
+  <section class="reveal" aria-labelledby="revealTitle">
+    <h2 id="revealTitle">Your cheat sheet</h2>
+    <button class="btn say" type="button" data-say=".reveal" style="justify-self:start">Read out loud</button>
+    <p class="lede">Tap a candidate's letter oval to pick them, and Yes or No on each question. Only your picks show here, in the same order as the ballot. Names appear only here, only for your picks, and only when you ask, since the real ballot lists names.</p>
+    <p class="hint" id="picksCount"></p>
+    <div class="key" id="pickList"></div>
+    <button class="btn solid" id="revealBtn" type="button">Show the names</button>
+    <div class="step-actions" id="sheetActions" hidden><button class="btn solid" id="copyBtn" type="button">Copy my cheat sheet</button></div>
+    <p class="hint" id="copyDone" hidden></p>
+    <textarea id="copyFallback" readonly hidden aria-label="Your cheat sheet text"></textarea>
+    <p class="hint">Kept on this device only, never saved or sent. Gone when you close the page. Minnesota lets you take a sample ballot into the voting booth.</p>
+  </section>
+
+  <footer class="foot">
+    <p>Built from candidates' own websites and questionnaires, official vote records, and news reports, checked Nov 3, 2026. "Own words" means the candidate's own statement or an official record. "News report" means a reporter's account. "No stated position" means nothing was found, not that they disagree.</p>
+    <p>This guide never tells you who to vote for. You decide.</p>
+    <p>Privacy: no names, no emails, no addresses, and nothing about how you vote is collected. Your answers live only on your device until you close the page.</p>
+  </footer>
+</div>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="sheet-head">
+    <div class="oval" id="sheetOval">A</div>
+    <div class="grow">
+      <div class="eyebrow" id="sheetRace">Race</div>
+      <h2 id="sheetTitle">Candidate A</h2>
+    </div>
+    <button class="close" id="closeBtn" type="button">Close</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<script>
+const OWN="own", NEWS="news", NONE="none", UNCHK="unchecked";
+const LABEL={own:"Own words",news:"News report",none:"No stated position",unchecked:"Not researched yet"};
+const VERD={accurate:"Accurate",mostly:"Mostly accurate",misleading:"Misleading",false:"False",cant:"Couldn't check"};
+
+// Shared source records: [name, link, lean]. Lean comes from Media Bias/Fact Check, AllSides and Ad Fontes Media where they rate the outlet.
+const AU="https://aftonmn.gov/vertical/sites/%7B255148F5-88B9-45F6-9726-DD95D24AA11D%7D/uploads/";
+const S={
+ pfSite:["Campaign priorities","https://peggyflanagan.com/priorities/","candidate's own site"],
+ mtSite:["Campaign issues page","https://micheletafoya.com/issues/","candidate's own site"],
+ rwSite:["Campaign website","https://whiting4senate.us/","candidate's own site"],
+ kaxeSen:["KAXE candidate guide, Sep 25, 2026","https://www.kaxe.org/2026-09-25/senate-flanagan-tafoya-whiting-simonetti-mn-2026-election-guide","candidate's own answers"],
+ bpSim:["Ballotpedia survey","https://ballotpedia.org/Marisa_Simonetti","candidate's own answers"],
+ bpWhit:["Ballotpedia survey, 2024","https://ballotpedia.org/Rebecca_Whiting","candidate's own answers"],
+ bpMcC:["Ballotpedia survey","https://ballotpedia.org/Betty_McCollum","candidate's own answers"],
+ bpWik:["Ballotpedia survey","https://ballotpedia.org/Paul_Wikstrom","candidate's own answers"],
+ mpr1012:["MPR News, Oct 12, 2026","https://www.mprnews.org/2026/10/12/peggy-flanagan-michele-tafoya-senate-race-stays-quiet-in-minnesota","MBFC: left-center"],
+ mpr3p:["MPR News, Oct 15, 2026","https://www.mprnews.org/story/2026/10/15/libertarian-rebecca-whiting-independent-marisa-simonetti-and-write-in-alycia-gruenhagen","MBFC: left-center"],
+ npr1017:["NPR, Oct 17, 2026","https://www.kjzz.org/politics/2026-10-17/fraud-affordability-and-trump-policies-drive-friction-in-minnesota-senate-debate","MBFC: left-center; Ad Fontes: middle"],
+ ref1016:["Minnesota Reformer via KAXE, Oct 16, 2026","https://www.kaxe.org/local-news/2026-10-23/in-senate-debate-tafoya-and-flanagan-cant-shake-ties-to-unpopular-men","MBFC: left"],
+ fox9Sen:["FOX 9, Oct 16, 2026","https://www.fox9.com/news/senate-debate-lt-gov-flanagan-republican-nominee-tafoya-spar-over-fraud-taxes","MBFC: least biased; AllSides: center"],
+ fox9PF0810:["FOX 9, Aug 10, 2026","https://www.fox9.com/news/lt-gov-peggy-flanagan-talks-fraud-ice-immigration-reform-ahead-primary","MBFC: least biased; AllSides: center"],
+ fox9PF0813:["FOX 9, Aug 13, 2026","https://www.fox9.com/news/lt-gov-peggy-flanagan-says-ice-exists-should-get-no-more-funding","MBFC: least biased; AllSides: center"],
+ kttcSen:["KTTC, Oct 16, 2026","https://www.kttc.com/2026/10/16/only-scheduled-debate-flanagan-tafoya-spar-over-track-records-policy-positions/","MBFC: least biased; AllSides: center"],
+ notus:["NOTUS, Jan 21, 2026","https://www.notus.org/2026-election/republican-top-senate-recruit-minnesota-michele-tafoya-interview","MBFC: left-center"],
+ kstpSim:["KSTP, Jul 2026","https://kstp.com/?p=3967149","MBFC: least biased; AllSides: center"],
+ bmSite:["Campaign website","https://www.mccollumforcongress.com/about","candidate's own site"],
+ bmHouse:["Official House issue pages","https://mccollum.house.gov/issues","her own words, official site"],
+ bmSave:["House statement, Feb 11, 2026","https://mccollum.house.gov/media/press-releases/us-rep-betty-mccollum-opposes-republican-voter-suppression-legislation","her own words, official site"],
+ bmIce:["House statement, Jun 2026","https://mccollum.house.gov/media/press-releases/congresswoman-mccollum-votes-no-republicans-blank-check-ice-and-cbp","her own words, official site"],
+ bmFisa:["House statement, Jun 11, 2026","https://mccollum.house.gov/media/press-releases/ranking-member-mccollum-statement-fisa-reauthorization","her own words, official site"],
+ clerk69:["House roll call 69, Feb 11, 2026","https://clerk.house.gov/evs/2026/roll069.xml","government record"],
+ clerk214:["House roll call 214, Jun 9, 2026","https://clerk.house.gov/evs/2026/roll214.xml","government record"],
+ congCosp:["Congress.gov cosponsored bills","https://www.congress.gov/member/betty-mccollum/M001143","government record"],
+ kttcNoem:["KTTC, Jan 9, 2026","https://www.kttc.com/2026/01/09/rep-mccollum-calls-removal-or-impeachment-dhs-secretary/","MBFC: least biased; AllSides: center"],
+ vnlMcC:["Valley News Live, Aug 11, 2026","https://www.valleynewslive.com/2026/08/12/betty-mccollum-wins-dfl-primary-reelection-bid-minnesotas-4th-congressional-district/","not rated"],
+ pwSite:["Campaign website","https://www.wikstromforcongress.com","candidate's own site"],
+ dsVouch:["Daily Signal, Jun 12, 2026","https://www.dailysignal.com/2026/06/12/challenge-minnesota-voter-shortcut/","MBFC: right, mixed factual; Ad Fontes: strong right"],
+ kaxeGov:["KAXE candidate guide, Sep 28, 2026","https://www.kaxe.org/2026-09-28/governor-demuth-klobuchar-young-mn-2026-election-guide","candidate's own answers"],
+ kaxeSos:["KAXE candidate guide, Sep 28, 2026","https://www.kaxe.org/2026-09-28/secretary-of-state-jude-kuhlstennes-simon-tangen-mn-2026-election-guide","candidate's own answers"],
+ klobSafety:["Campaign website, public safety","https://amyklobuchar.com/priorities/take-on-crime-and-support-public-safety","candidate's own site"],
+ klobCons:["Campaign website, conservation","https://amyklobuchar.com/priorities/support-conservation-and-outdoor-recreation","candidate's own site"],
+ demSite:["Campaign website, affordability","https://lisaformn.com/affordability-agenda/","candidate's own site"],
+ demFraud:["Campaign website, fraud plan","https://lisaformn.com/fraud-prevention-plan/","candidate's own site"],
+ demSafety:["Campaign website, public safety","https://lisaformn.com/public-safety-plan/","candidate's own site"],
+ demEdu:["Campaign website, education","https://lisaformn.com/education-comeback-plan/","candidate's own site"],
+ youngSite:["Campaign website","https://steveformngov.info","candidate's own site"],
+ ivgYoung:["iVoterGuide answers","https://ivoterguide.com/candidate/96574/race/34304/election/1498","candidate's own answers"],
+ simonSite:["Campaign website","https://www.stevesimonmn.com","candidate's own site"],
+ judeSite:["Campaign website","https://tadjude.com","candidate's own site"],
+ bpJude:["Ballotpedia survey","https://ballotpedia.org/Tad_Jude","candidate's own answers"],
+ bpTangen:["Ballotpedia survey","https://ballotpedia.org/George_Tangen","candidate's own answers"],
+ bpSeth:["Ballotpedia survey","https://ballotpedia.org/Seth_Kuhl-Stennes","candidate's own answers"],
+ tangenQ:["Candidate questionnaire, Jun 2026","https://www.edmnvotes.org/wp-content/uploads/2026/06/2026-Tangen-questionnaire.pdf","candidate's own answers"],
+ sen65:["U.S. Senate roll call, Feb 28, 2022","https://www.senate.gov/legislative/LIS/roll_call_votes/vote1172/vote_117_2_00065.htm","government record"],
+ sen242:["U.S. Senate roll call, Jun 23, 2022","https://www.senate.gov/legislative/LIS/roll_call_votes/vote1172/vote_117_2_00242.htm","government record"],
+ sen9:["U.S. Senate roll call, Jan 19, 2022","https://www.senate.gov/legislative/LIS/roll_call_votes/vote1172/vote_117_2_00009.htm","government record"],
+ senLR:["U.S. Senate roll call, Jan 20, 2025","https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00007.htm","government record"],
+ klobPR:["Senate press release, Sep 16, 2025","https://www.klobuchar.senate.gov/public/index.cfm/2025/9/on-national-voter-registration-day-klobuchar-introduces-legislation-to-make-registering-to-vote-easier-for-all-americans","her own words, official site"],
+ hf1809:["HF 1809 (2023) bill page","https://www.revisor.mn.gov/bills/93/2023/0/HF/1809/","government record"],
+ demHF1:["State House news release, Jan 30, 2023","https://www.house.mn.gov/members/profile/news/15498/48146","her own words, official site"],
+ sosStmt:["Secretary of State statement, Aug 17, 2026","https://www.sos.mn.gov/about-the-office/news-room/secretary-simon-statement-on-ruling-regarding-federal-request-for-voter-data/","government record"],
+ reformerDeb:["Minnesota Reformer via KAXE, Oct 22, 2026","https://www.kaxe.org/local-news/2026-10-22/takeaways-from-the-final-gubernatorial-debate-between-demuth-klobuchar","MBFC: left"],
+ kaxeDeb1:["KAXE, Oct 20, 2026","https://www.kaxe.org/elections/2026-10-20/here-are-4-takeaways-from-the-first-demuth-klobuchar-debate","MBFC: left-center"],
+ fox9Deb:["FOX 9, Oct 21, 2026","https://www.fox9.com/news/klobuchar-demuth-minnesota-governor-debate","MBFC: least biased; AllSides: center"],
+ fox9ICE:["FOX 9, Jan 15, 2026","https://www.fox9.com/news/lisa-demuth-urges-gov-walz-collaborate-feds-ice-minnesota","MBFC: least biased; AllSides: center"],
+ fox9Jude:["FOX 9, Oct 20, 2026","https://www.fox9.com/news/tad-jude-election-security-bringing-back-old-mn-state-flag","MBFC: least biased; AllSides: center"],
+ fox9Simon:["FOX 9, Oct 29, 2026","https://www.fox9.com/news/steve-simon-draft","MBFC: least biased; AllSides: center"],
+ mprSos:["MPR News, Oct 9, 2026","https://mprnews.org/story/2026/10/09/secretary-of-state-steve-simon-seeks-fourth-term-challenged-by-gop-tad-jude","MBFC: left-center"],
+ mprDeb:["MPR News, Oct 18, 2026","https://www.mprnews.org/story/2026/10/19/amy-klobuchar-lisa-demuth-meet-for-their-first-debates-in-minnesotas-governor-race","MBFC: left-center"],
+ kttcGov01:["KTTC, Oct 1, 2026","https://www.kttc.com/2026/10/01/minnesota-gubernatorial-candidates-aim-differentiate-themselves-their-opponent-ahead-election-day/","MBFC: least biased; AllSides: center"],
+ kttcGov26:["KTTC, Oct 26, 2026","https://www.kttc.com/2026/10/26/minnesota-governor-candidates-continue-emphasize-fraud-platforms-election-draws-closer/","MBFC: least biased; AllSides: center"],
+ kttcJude:["KTTC, Jul 24, 2026","https://www.kttc.com/2026/07/24/one-on-one-republican-minnesota-secretary-state-candidate-tad-jude/","MBFC: least biased; AllSides: center"],
+ kttcTangen:["KTTC, Aug 13, 2026","https://www.kttc.com/2026/08/13/one-on-one-with-minnesota-secretary-state-candidate-chip-tangen/","MBFC: least biased; AllSides: center"],
+ kttcSeth:["KTTC, Aug 18, 2026","https://www.kttc.com/2026/08/18/one-on-one-with-minnesota-secretary-state-candidate-seth-kuhl-stennes/","MBFC: least biased; AllSides: center"],
+ kttcDOJ:["KTTC, Aug 17, 2026","https://www.kttc.com/2026/08/17/federal-judge-dismisses-2025-case-seeking-minnesotas-statewide-voter-registration-list/","MBFC: least biased; AllSides: center"],
+ kttcDem:["KTTC, Aug 18, 2026","https://www.kttc.com/2026/08/18/demuth-outlines-updated-fraud-plan-speaks-about-lindell-endorsement-process/","MBFC: least biased; AllSides: center"],
+ wcco:["WCCO / CBS Minnesota, May 2026","https://www.cbsnews.com/minnesota/news/minnesota-house-speaker-lisa-demuth-gun-control-bills-annunciation-shooting/","MBFC: left-center"],
+ reformerGun:["Minnesota Reformer, May 16, 2026","https://www.newsfromthestates.com/node/407695","MBFC: left"],
+ vnl:["Valley News Live, Aug 18, 2026","https://www.valleynewslive.com/2026/08/18/gov-walz-uses-executive-authority-block-mining-near-boundary-waters-demuth-pushes-back/","not rated"],
+ npr:["NPR, about Jan 29, 2026","https://www.npr.org/transcripts/nx-s1-5692869","MBFC: left-center; Ad Fontes: middle"],
+ foxnews:["Fox News, Jan 29, 2026","https://www.foxnews.com/politics/klobuchar-launches-minnesota-governor-bid-after-walz-ends-re-election-run-amid-massive-fraud-scandal.print","MBFC: right; Ad Fontes: skews right; AllSides: right"],
+ jurist:["Jurist, Jan 2022","https://www.jurist.org/news/2022/01/us-voting-rights-bill-fails-in-senate/","lean not checked"],
+ pbs2019:["PBS NewsHour, 2019","https://www.pbs.org/newshour/politics/what-2020-democratic-presidential-candidates-believe-medicare-for-all","lean not checked"],
+ seebSite:["Campaign priorities","https://judyforsenate.com/priorities/","candidate's own site"],
+ seebWins:["Campaign website, accomplishments","https://judyforsenate.com/legislative-accomplishments/","candidate's own site"],
+ seebMedia:["Campaign radio ad, Oct 2026","https://judyforsenate.com/media/","candidate's own site"],
+ dipSite:["Campaign priorities","https://dippelformn.com/priorities/","candidate's own site"],
+ dipBills:["Campaign website, bills","https://dippelformn.com/bills/","candidate's own site"],
+ johnSite:["Campaign website, bills","https://waynejohnsonformn.com/bills/","candidate's own site"],
+ birkSite:["Campaign priorities","https://www.colebirkeland.com/priorities","candidate's own site"],
+ emvgDip:["East Metro Voter Guide (St. Paul Area Chamber)","https://www.eastmetrovoterguide.com/tom-dippel1.html","candidate's own answers; publisher is a business group"],
+ emvgSeeb:["East Metro Voter Guide (St. Paul Area Chamber)","https://www.eastmetrovoterguide.com/judy-seeberger1.html","candidate's own answers; publisher is a business group"],
+ emvgJohn:["East Metro Voter Guide (St. Paul Area Chamber)","https://www.eastmetrovoterguide.com/wayne-johnson1.html","candidate's own answers; publisher is a business group"],
+ emvgBirk:["East Metro Voter Guide (St. Paul Area Chamber)","https://www.eastmetrovoterguide.com/cole-birkeland.html","candidate's own answers; publisher is a business group"],
+ bpBirk:["Ballotpedia survey","https://ballotpedia.org/Cole_Birkeland","candidate's own answers"],
+ bpSeeb:["Ballotpedia survey, 2022","https://ballotpedia.org/Judy_Seeberger","candidate's own answers"],
+ sj0511:["Senate Journal, May 11, 2026","https://www.mnsenate.gov/journals/2025-2026/20260511072.pdf","government record"],
+ sj0504:["Senate Journal, May 4, 2026","https://www.mnsenate.gov/journals/2025-2026/20260504068.pdf","government record"],
+ sj0430:["Senate Journal, Apr 30, 2025","https://www.mnsenate.gov/journals/2025-2026/20250430028.pdf","government record"],
+ sj0518:["Senate Journal, May 18, 2025","https://www.mnsenate.gov/journals/2025-2026/20250518041.pdf","government record"],
+ sj0609:["Senate Journal, Jun 9, 2025","https://www.mnsenate.gov/journals/2025-2026/2025060901_ss1.pdf","government record"],
+ sj2023:["Senate Journal, Jan 27, 2023","https://www.mnsenate.gov/journals/2023-2024/20230127014.pdf","government record"],
+ hj0425:["House Journal, Apr 25, 2025","https://www.house.mn.gov/cco/journals/2025-26/J0425025.htm","government record"],
+ hj0518:["House Journal, May 18, 2025","https://www.house.mn.gov/cco/journals/2025-26/J0518041.htm","government record"],
+ hj0609:["House Journal, Jun 9, 2025","https://www.house.mn.gov/cco/journals/2025-26/J0609001.htm","government record"],
+ seebAuthor:["Senate bill author report","https://www.mnsenate.gov/members/bill_author_report.php?ls=94&mem_id=1265&chief=Y","government record"],
+ johnAuthor:["House bill author list","https://www.revisor.mn.gov/revisor/pages/search_status/status_result.php?body=House&session=0942025&author1[]=&legid1=15637","government record"],
+ hf2154:["HF 2154 bill page","https://www.revisor.mn.gov/bills/94/2025/0/HF/2154/","government record"],
+ hf4:["HF 4 bill page","https://www.revisor.mn.gov/bills/94/2025/0/HF/4/","government record"],
+ sf3443:["SF 3443 bill page","https://www.revisor.mn.gov/bills/94/2025/0/SF/3443/","government record"],
+ hf2023:["HF 2023 bill page","https://www.revisor.mn.gov/bills/94/2025/0/HF/2023/","government record"],
+ johnNews:["House newsletters","https://www.house.mn.gov/members/profile/news/15637/51239","his own words, official site"],
+ dipNews:["House newsletters","https://www.house.mn.gov/members/profile/news/15628/50763","his own words, official site"],
+ mprLeg:["MPR News, Oct 15, 2026","https://www.mprnews.org/story/2026/10/15/judy-seeberger-and-tom-dippel-julia-coleman-and-dan-kessler-rematches-in-minnesota-senate","MBFC: left-center"],
+ hastForum:["Hastings Journal, Oct 11, 2026","https://www.hastingsjournal.news/stories/legislative-candidates-make-their-case-to-hastings-voters-at-city-hall-forum,209114","not rated"],
+ alpha:["Alpha News, Oct 12, 2026","https://alphanews.org/just-321-votes-separated-judy-seeberger-and-tom-dippel-in-2022-their-rematch-could-decide-which-party-wins-the-senate/","MBFC: far right, mixed factual"],
+ strib:["Star Tribune, Nov 10, 2025","https://www.startribune.com/how-one-minnesota-swing-district-democrat-decided-to-support-an-assault-style-weapons-ban/601497738","MBFC: left-center; AllSides: lean left"],
+ fox9gun:["FOX 9, Nov 10, 2025","https://www.fox9.com/news/minnesota-senator-weighs-gun-control-next-legislative-session","MBFC: least biased; AllSides: center"],
+ minnpost:["MinnPost via Civic Media, Jul 8, 2026","https://civicmedia.us/news/2026/07/08/red-state-blue-state-here-are-the-races-that-will-likely-determine-party-control-at-the-minnesota-legislature","MBFC: left-center"],
+ cgjBirk:["Cottage Grove Journal, Dec 4, 2025","https://www.cottagegrovejournal.news/stories/cole-birkeland-announces-campaign-for-mn-house,168148","not rated"],
+ mSite:["Campaign website","https://www.muellerforsheriff.com","candidate's own site"],
+ bSite:["Campaign website, Vision","https://www.bolenforsheriff.com/vision","candidate's own site"],
+ ppGen:["Pioneer Press Q&A, Oct 15, 2026","https://www.yahoo.com/news/politics/articles/2026-election-washington-county-sheriff-012800087.html","questionnaire; MBFC: right-center"],
+ ppPrim:["Pioneer Press primary guide, Aug 5, 2026","https://www.yahoo.com/news/politics/articles/washington-county-sheriff-primary-candidates-100700190.html","questionnaire; MBFC: right-center"],
+ flGen:["Forest Lake Times voters guide, Oct 8, 2026","https://www.hometownsource.com/forest_lake_times/forest_lake_times/news/voters-guide-washington-county-sheriff/article_17167bde-4cd6-473d-b0c4-70ba228df768.html","questionnaire; MBFC: left-center"],
+ flPrim:["Forest Lake Times primary Q&A, Jul 23, 2026","https://www.newsbreak.com/forest-lake-times-1593289/4786357351590-washington-county-sheriff-s-office-primary-questionnaire","questionnaire; MBFC: left-center"],
+ wnnSh:["Woodbury News Net Q&A, Oct 31, 2026","https://woodburynewsnet.org/8701/election-2026/washington-county-sheriff/","questionnaire; not rated"],
+ wnnPrim:["Woodbury News Net, Aug 12, 2026","https://woodburynewsnet.org/7733/city-county/mueller-bolen-advance-to-fall-election-for-washington-county-sheriff/","not rated"],
+ cgj:["Cottage Grove Journal, Oct 31, 2026","https://www.cottagegrovejournal.news/stories/jeremy-bolen-brian-mueller-face-off-for-washington-county-sheriff,211577","questionnaire; not rated"],
+ wcBody:["Sheriff's Office body-camera policy, Sep 1, 2026","https://www.washingtoncountymn.gov/DocumentCenter/View/78534/Body-Worn_Cameras-09012026","government record"],
+ stwPortal:["Stillwater police Flock portal","https://transparency.flocksafety.com/Stillwater-MN-PD","government record"],
+ waxSite:["Campaign website","https://waxseforjudge.com","candidate's own site"],
+ lacySite:["Campaign website","https://www.lacyforjudge.com","candidate's own site"],
+ msbaW:["State bar questionnaire","https://mnbars.org/docDownload/3074327","candidate's own answers"],
+ msbaL:["State bar questionnaire","https://mnbars.org/docDownload/3074326","candidate's own answers"],
+ msbaPoll:["State bar candidate page and poll","https://mnbars.org/?pg=judicial-candidate-information","bar association record"],
+ ppJ:["Pioneer Press, Aug 12, 2026","https://www.yahoo.com/news/politics/articles/10th-judicial-district-primary-rebecca-041400388.html","MBFC: right-center"],
+ wnnJ:["Woodbury News Net, Aug 25, 2026","https://woodburynewsnet.org/7798/city-county/waxse-and-lacy-reflect-on-primary-results-prepare-for-november/","not rated"],
+ wnnJ8:["Woodbury News Net Q&A, Oct 31, 2026","https://woodburynewsnet.org/8698/election-2026/judge-10th-judicial-district-seat-38/","questionnaire; not rated"],
+ kaxeAud:["KAXE candidate guide, Sep 28, 2026","https://www.kaxe.org/2026-09-28/state-auditor-filipovich-jensen-reeves-mn-2026-election-guide","candidate's own answers"],
+ kttcAud:["KTTC, Jul 30, 2026","https://www.kttc.com/2026/07/31/five-candidates-ask-your-vote-minnesotas-state-auditor-race/","MBFC: least biased; AllSides: center"],
+ wdioZack:["WDIO, Nov 14, 2025","https://www.wdio.com/local-news/former-duluth-councilor-launches-campaign-for-state-auditor/","MBFC: least biased; AllSides: center"],
+ zackIssues:["Campaign website","https://www.zackformn.com/issues","candidate's own site"],
+ mprAud:["MPR News, Oct 23, 2026","https://www.mprnews.org/story/2026/10/23/minnesota-state-auditor-race-4-questions-answered","MBFC: left-center"],
+ fox21:["Fox 21 Duluth, Aug 12, 2026","https://www.fox21online.com/news/local/for-the-first-time-in-over-a-decade-a-northlander-is-on-a-statewide-ballot/article_e34b2c47-2443-4d9c-8224-7e144bccb6a1.html","not rated"],
+ dnt:["Duluth News Tribune","https://www.duluthnewstribune.com/news/local/former-duluth-city-councilor-enters-state-auditor-race","MBFC: least biased"],
+ jensenSite:["Campaign website","https://www.drscottjensen.com/priority.html","candidate's own site"],
+ mprAud0803:["MPR News, Aug 3, 2026","https://www.mprnews.org/story/2026/08/03/scott-jensen-nate-george-battle-for-gop-nomination-for-minnesota-state-auditor-in-primary","MBFC: left-center"],
+ fox9Aud:["Fox 9, Aug 11, 2026","https://www.fox9.com/news/minnesota-state-auditor-gop-primary-results-2026","MBFC: least biased; AllSides: center"],
+ lrlJensen:["Legislative Reference Library","https://www.lrl.mn.gov/legdb/fulldetail.aspx?id=15484","government record"],
+ kaal:["KAAL, Mar 11, 2026","https://www.kaaltv.com/news/minnesota-forward-independence-group-introduces-local-third-party-candidates/","MBFC: least biased"],
+ wdioReeves:["WDIO, Dec 29, 2025","https://www.wdio.com/?p=714081","MBFC: least biased; AllSides: center"],
+ ivgReeves:["iVoterGuide answers","https://ivoterguide.com/candidate/96396/race/34307/election/1498","candidate's own answers"],
+ agMed:["AG office, Aug 3, 2026","https://ag.state.mn.us/Office/Communications/2026/08/03_Medicaid-Fraud.asp","government record"],
+ kttcAG:["KTTC, Oct 27, 2026","https://www.kttc.com/2026/10/27/your-vote-minnesota-attorney-general-race-centers-fraud-trump-administration/","MBFC: least biased; AllSides: center"],
+ fox9Ell:["Fox 9, Oct 30, 2026","https://www.fox9.com/news/ag-ellison-fraud-feeding-our-future-why-he-deserves-another-term-oct-30-2026","MBFC: least biased; AllSides: center"],
+ kaxeAG:["KAXE candidate guide, Sep 28, 2026","https://www.kaxe.org/2026-09-28/attorney-general-ag-ellson-schutz-mn-2026-election-guide","candidate's own answers"],
+ agHanson:["AG office, Jun 2, 2026","https://ag.state.mn.us/Office/Communications/2026/06/02_Hanson.asp","government record"],
+ fox9Sch:["Fox 9, Oct 22, 2026","https://www.fox9.com/news/ron-schutz-says-fighting-fraud-would-be-top-priority-minnesota-ag","MBFC: least biased; AllSides: center"],
+ ellisonSite:["Campaign website","https://www.keithellison.org/priorities","candidate's own site"],
+ reformer:["Minnesota Reformer via KAXE, Oct 5, 2026","https://www.kaxe.org/elections/2026-10-05/at-ag-debate-schutz-commits-to-putting-stocks-in-blind-trust","MBFC: left"],
+ agSurge:["AG office, Jan 31, 2026","https://ag.state.mn.us/Office/Communications/2026/01/31_ICE-Surge.asp","government record"],
+ kimt:["KIMT, Jan 12, 2026","https://www.kimt.com/news/minnesota-attorney-general-files-lawsuit-against-dept-of-homeland-security-to-stop-ice-surge/article_13d50728-a9dd-498c-82b4-466274b84f75.html","MBFC: least biased"],
+ mprAGdebate:["MPR News debate, Oct 2, 2026","https://mprnews.org/story/2026/10/02/minnesota-attorney-general-candidates-keith-ellison-and-ron-schutz-debate","MBFC: left-center"],
+ agGM:["AG office, Oct 29, 2026","https://ag.state.mn.us/Office/Communications/2026/10/29_General-Motors.asp","government record"],
+ agEdu:["AG office, Feb 6, 2026","https://ag.state.mn.us/Office/Communications/2026/02/06_EduFunding.asp","government record"],
+ mprAG0928:["MPR News, Sep 28, 2026","https://www.mprnews.org/story/2026/09/28/keith-ellison-and-ron-schultz-focus-on-fraud-trump-in-minnesota-attorney-general-race","MBFC: left-center"],
+ huff:["HuffPost, Mar 2018","https://m.huffpost.com/us/entry/us_5aa05fb5e4b0d4f5b66d2740","lean not checked"],
+ schutzSite:["Campaign website","https://www.ronformnag.com/priorities.html","candidate's own site"],
+ schutzHome:["Campaign website","https://www.ronformnag.com/","candidate's own site"],
+ marshall:["Marshall Independent, Apr 29, 2026","https://www.marshallindependent.com/news/local-news/2026/04/schutz-talks-priorities-for-state-ag-office/","not rated"],
+ kstpSch:["KSTP, Oct 24, 2025","https://kstp.com/kstp-news/top-news/ag-candidate-schutz-says-hes-ready-to-break-60-year-losing-streak-for-gop/","MBFC: least biased; AllSides: center"],
+ bpSchutz:["Ballotpedia survey","https://ballotpedia.org/Ron_Schutz","candidate's own answers"],
+ palmSite:["Campaign website","https://www.palmquistformayor.com","candidate's own site"],
+ solVision:["Campaign website, Vision","https://jake4afton.com/vision/","candidate's own site"],
+ solWho:["Campaign website, About","https://jake4afton.com/who/","candidate's own site"],
+ pp:["Pioneer Press Q&A, Oct 7, 2026","https://www.yahoo.com/news/politics/articles/2026-election-afton-mayoral-race-165500747.html","MBFC: right-center; AllSides and Ad Fontes: not available"],
+ nl1026:["Afton city newsletter, Oct 2026",AU+"10.2026_October_FINAL.pdf","city record"],
+ cc0217:["Council minutes, Feb 17, 2026",AU+"02-17-2026_CC_APPROVED.pdf","city record"],
+ cc0721:["Council minutes, Jul 21, 2026",AU+"07-21-2026_CC_APPROVED.pdf","city record"],
+ cc0818:["Council minutes, Aug 18, 2026",AU+"08-18-2026_CC_APPROVED.pdf","city record"],
+ cc0520:["Council minutes, May 20, 2025",AU+"05-20-2025_CC_APPROVED.pdf","city record"],
+ cc0120:["Council minutes, Jan 20, 2026",AU+"01-20-2026_CC_APPROVED.pdf","city record"],
+ pc0505:["Planning Commission minutes, May 5, 2025",AU+"05.05.2025_PC_APPROVED_minutes.pdf","city record"],
+ appts:["City appointments, 2026","http://aftonmn.gov/vertical/sites/%7B255148F5-88B9-45F6-9726-DD95D24AA11D%7D/uploads/2026-12_Attachment_A_Annual_Appointments.pdf","city record"]
+};
+const RACES=[
+{id:"senate",title:"U.S. Senator",note:"Vote for one.",bal:"Debate coverage came from left outlets (Minnesota Reformer), left-center outlets (MPR, NPR, KAXE, NOTUS) and center outlets (FOX 9, KTTC). The one right-leaning debate story found (Daily Signal) could not be opened. Candidates C and D were covered only by MPR.",cands:[
+ {name:"Peggy Flanagan",sum:"Supports a government health plan for everyone (Medicare for All). Wants ICE dismantled and given no more money as it runs now, plus a secure border and a path to legal status.",
+  issues:[["Taxes and spending","Would expand the Child Tax Credit, end taxes on Social Security benefits, raise the Social Security pay cap, and keep the no-tax-on-tips and overtime breaks.",OWN,[S.pfSite,S.fox9Sen,S.ref1016]],
+   ["Fraud and oversight","Backs stronger oversight, an independent inspector general and tougher penalties. Says Minnesota's fraud was outside her job.",OWN,[S.kaxeSen,S.fox9Sen,S.ref1016]],
+   ["Public safety","Would fund police training, invest in re-entry programs, ban federal private prisons, and fund domestic-violence services.",OWN,[S.pfSite]],
+   ["Schools","Wants full federal special-education funding, more federal K-12 money without vouchers, expanded Head Start and universal pre-K. Points to Minnesota's free school meals.",OWN,[S.pfSite,S.ref1016]],
+   ["Health care","Supports Medicare for All, ending insurer prior authorization, and reversing Medicaid cuts.",OWN,[S.pfSite,S.fox9PF0810,S.ref1016]],
+   ["Immigration and ICE","Wants ICE dismantled and no more money for it as it now exists, an end to mass deportations, a secure border, and a path to legal status.",OWN,[S.pfSite,S.fox9PF0813,S.ref1016]],
+   ["Voting rules","Supports the John Lewis Voting Rights Act, banning corporate election money, requiring donor disclosure, and reversing Citizens United.",OWN,[S.pfSite,S.kaxeSen]],
+   ["Surveillance, Flock cameras and privacy","",NONE,[]],
+   ["Environment and energy","Supports 100% carbon-free electricity by 2040, wind, solar and biofuels, and a five-year Farm Bill.",OWN,[S.pfSite,S.kaxeSen]],
+   ["Abortion","Supports a federal law to restore nationwide abortion access, and repealing the Hyde Amendment.",OWN,[S.pfSite]],
+   ["Guns","Wants to ban assault weapons, high-capacity magazines and ghost guns.",OWN,[S.pfSite]],
+   ["Top stated priorities","Curbing corporate and special-interest money, Medicare for All, and affordability: minimum wage, child care, housing and Social Security.",OWN,[S.kaxeSen,S.pfSite]]],
+  checks:[["The $7.25 federal minimum wage works out to $15,080 a year.","$7.25 times 2,080 work hours is $15,080. The date of the last raise could not be checked.","accurate"],["(Made by her about her opponent) Her opponent suggested renaming ICE \"NICE.\"","Could not be checked.","cant"]],
+  src:[["Campaign priorities",S.pfSite[1]],["KAXE candidate guide, Sep 25, 2026",S.kaxeSen[1]],["FOX 9, Aug 13, 2026",S.fox9PF0813[1]],["Minnesota Reformer debate story",S.ref1016[1]]]},
+ {name:"Michele Tafoya",sum:"Makes fraud her top priority and wants mandatory prison time for fraud. Backs a secure border and opposes abolishing ICE, supports voter ID, and calls Medicare for All a \"pipedream.\"",
+  issues:[["Taxes and spending","Opposes any middle-class tax increase and wants Congress to spend, borrow and tax less. In the debate she would not say whether she would raise Social Security taxes.",OWN,[S.mtSite,S.fox9Sen,S.ref1016]],
+   ["Fraud and oversight","Would cosponsor the Deporting Fraudsters Act, push for mandatory minimum prison sentences for fraud, and cut federal money to states without anti-fraud controls. Blames her opponent for the state fraud.",OWN,[S.mtSite,S.npr1017,S.kttcSen]],
+   ["Public safety","Wants more funding, equipment and legal protection for police, with a five-point plan built with the state police officers' association.",OWN,[S.mtSite,S.ref1016,S.fox9Sen]],
+   ["Schools","Backs giving parents more say, more openness, and reversing falling test scores. Wants to keep males out of women's sports and locker rooms.",OWN,[S.mtSite]],
+   ["Health care","Wants to cut drug costs and take on insurers and middlemen. Called Medicare for All a \"pipedream.\"",OWN,[S.mtSite,S.ref1016]],
+   ["Immigration and ICE","Backs a secure border and deporting immigrants here illegally who commit crimes, and opposes abolishing ICE. Criticized how the Minnesota ICE surge was rolled out, and said the former Homeland Security Secretary was rightly fired.",OWN,[S.mtSite,S.fox9Sen,S.npr1017]],
+   ["Voting rules","Supports voter ID, paper ballots and the SAVE Act.",OWN,[S.mtSite,S.kaxeSen]],
+   ["Surveillance, Flock cameras and privacy","",NONE,[]],
+   ["Environment and energy","Supports \"all-of-the-above\" U.S. energy to lower utility bills and gas prices. Did not answer KAXE's natural-resources question.",OWN,[S.mtSite,S.kaxeSen]],
+   ["Abortion","News reports say she calls herself pro-choice and supports \"reasonable access\" in the first 12 weeks. Her own site does not mention abortion.",NEWS,[S.notus,S.mpr1012,S.kttcSen]],
+   ["Guns","MPR reports she has supported red-flag laws in the past.",NEWS,[S.mpr1012]],
+   ["Top stated priorities","Fighting fraud and waste, secure elections, and supporting police and public safety.",OWN,[S.kaxeSen,S.mtSite,S.mpr1012]]],
+  checks:[["(Made by her about her opponent) She \"let $9 billion walk out the door to fraud.\"","$9 billion was an early prosecutor's estimate, which he called early. No proven total exists; about $250 million is tied to the Feeding Our Future case.","misleading"],["Sen. Tina Smith voted against the Laken Riley Act.","Could not be checked.","cant"]],
+  src:[["Campaign issues page",S.mtSite[1]],["KAXE candidate guide, Sep 25, 2026",S.kaxeSen[1]],["NPR, Oct 17, 2026",S.npr1017[1]],["NOTUS interview, Jan 21, 2026",S.notus[1]]]},
+ {name:"Rebecca Whiting",sum:"Wants a balanced budget, no taxes or tariffs, and an end to \"forever wars.\" Opposes tax money for Flock cameras and calls for ending the \"surveillance state.\"",
+  issues:[["Taxes and spending","Opposes taxes and tariffs, and wants a balanced budget and a lower national debt.",OWN,[S.rwSite,S.kaxeSen,S.mpr3p]],
+   ["Fraud and oversight","",NONE,[]],
+   ["Public safety","Opposes what she calls a \"police state,\" and backs barring National Guard combat use unless Congress declares war.",OWN,[S.kaxeSen]],
+   ["Schools","",NONE,[]],
+   ["Health care","Wants veterans' health care privatized. No broader health position found.",OWN,[S.rwSite]],
+   ["Immigration and ICE","Wants getting citizenship or legal work permission to be free and fast. No ICE position found.",OWN,[S.kaxeSen]],
+   ["Voting rules","Wants easier ballot access for third parties, and supports term limits.",OWN,[S.kaxeSen,S.bpWhit]],
+   ["Surveillance, Flock cameras and privacy","Opposes tax money for Flock cameras, data centers and other surveillance systems, and lists ending the \"surveillance state\" as a priority.",OWN,[S.kaxeSen]],
+   ["Environment and energy","Backs conserving natural resources, property rights, regenerative farming, and fewer farm regulations.",OWN,[S.kaxeSen,S.bpWhit]],
+   ["Abortion","",NONE,[]],
+   ["Guns","",NONE,[]],
+   ["Top stated priorities","Ending \"forever wars\" and enforcing Congress's war powers, cutting the national debt, and ending the surveillance state. Her site also calls for ending the Federal Reserve.",OWN,[S.kaxeSen,S.rwSite,S.mpr3p]]],
+  checks:[["The country is \"in $34 trillion of debt.\"","The U.S. Treasury listed $40.52 trillion on Oct 30, 2026. Her figure is out of date.","misleading"]],
+  src:[["Campaign website",S.rwSite[1]],["KAXE candidate guide, Sep 25, 2026",S.kaxeSen[1]],["MPR News, Oct 15, 2026",S.mpr3p[1]]]},
+ {name:"Marisa Simonetti",sum:"Wants open, accountable government and less wasteful spending. Backs strict border enforcement but says the Minnesota ICE operation became abusive, and wants to stop the state from exploiting people's data.",
+  issues:[["Taxes and spending","Wants to cut wasteful spending and end \"performative bureaucracy.\"",OWN,[S.kaxeSen,S.bpSim]],
+   ["Fraud and oversight","Wants government made \"open-source\" and accountable to the public, and has called budgets non-transparent.",OWN,[S.kaxeSen,S.bpSim]],
+   ["Public safety","Calls the justice system unfair and exploitative, and has also said criminals should be held accountable.",OWN,[S.mpr3p,S.bpSim]],
+   ["Schools","Supports more school funding and staffing.",NEWS,[S.mpr3p]],
+   ["Health care","",NONE,[]],
+   ["Immigration and ICE","Backs strict border enforcement, and says the Minnesota ICE operation became abusive and went unpunished.",OWN,[S.kaxeSen,S.mpr3p]],
+   ["Voting rules","",NONE,[]],
+   ["Surveillance, Flock cameras and privacy","Wants to defend the Bill of Rights against modern surveillance and stop the state from exploiting people's data.",OWN,[S.kaxeSen]],
+   ["Environment and energy","Backs open, local control of resources and strict property rights.",OWN,[S.kaxeSen]],
+   ["Abortion","",NONE,[]],
+   ["Guns","",NONE,[]],
+   ["Top stated priorities","Protecting the Bill of Rights from surveillance, open government, affordable housing, and less red tape for small businesses.",OWN,[S.kaxeSen,S.bpSim,S.mpr3p]],
+   ["Other news","KSTP reported in July 2026 that she was sentenced to 90 days in the workhouse and 2 years of probation over a 2024 incident involving a tenant, and remains a candidate. Her campaign website is currently a parked page.",NEWS,[S.kstpSim]]],
+  checks:[],
+  src:[["KAXE candidate guide, Sep 25, 2026",S.kaxeSen[1]],["Ballotpedia survey",S.bpSim[1]],["MPR News, Oct 15, 2026",S.mpr3p[1]]]}
+]},
+{id:"house",title:"U.S. Representative, District 4",note:"Vote for one.",bal:"Most points rest on the candidates' own words and official records. News came from KTTC (center), Valley News Live (not rated) and Daily Signal (right). No left-leaning report on either candidate's positions was found before the search budget ran out.",cands:[
+ {name:"Betty McCollum",sum:"Voted no on extra ICE and Border Patrol money without reforms, and no on the SAVE America Act. Says she cosponsors Medicare for All and wants strong federal money for public schools.",
+  issues:[["Taxes and spending","Criticizes recent tax breaks as favoring the wealthiest. Cosponsored a billionaires' income tax and a Social Security expansion.",OWN,[S.congCosp,S.vnlMcC]],
+   ["Fraud and oversight","Called for the Homeland Security Secretary's removal or impeachment and an investigation of an ICE private-prison purchase. No statement on Minnesota social-services fraud was found.",OWN,[S.bmSite,S.kttcNoem]],
+   ["Public safety","Says she has worked to fund police. Cosponsored the George Floyd Justice in Policing Act.",OWN,[S.bmHouse,S.congCosp]],
+   ["Schools","Wants strong federal money for high-poverty schools and students with disabilities. Cosponsored bills to keep public money in public schools and for free school meals.",OWN,[S.bmHouse,S.congCosp]],
+   ["Health care","Says she cosponsors Medicare for All and proposes a constitutional right to health care, and wants expired ACA tax credits extended. Her Medicare for All cosponsorship was not confirmed in the records read.",OWN,[S.bmHouse,S.bpMcC]],
+   ["Immigration and ICE","Voted no on extra ICE and Border Patrol money without reforms. Called for the Homeland Security Secretary's removal or impeachment, and cosponsored a bill limiting force in immigration enforcement.",OWN,[S.clerk214,S.bmIce,S.kttcNoem]],
+   ["Voting rules","Voted against the SAVE America Act, saying its proof-of-citizenship rule would block eligible voters.",OWN,[S.clerk69,S.bmSave]],
+   ["Surveillance, Flock cameras and privacy","Wants a bipartisan renewal of the FISA spying law that also protects constitutional rights. No Flock position found.",OWN,[S.bmFisa]],
+   ["Environment and energy","Supports climate action, permanent protection of the Boundary Waters from copper mining, a ban on PFAS in everyday products, and clean energy over fossil fuels.",OWN,[S.bmHouse,S.bmSite,S.bpMcC]],
+   ["Abortion","Supports reproductive health care without government interference, and cosponsored the Women's Health Protection Act.",OWN,[S.bmHouse,S.congCosp]],
+   ["Guns","Calls herself a strong supporter of gun violence prevention laws.",OWN,[S.bmHouse,S.congCosp]],
+   ["Top stated priorities","Affordability (ending tariffs, restoring SNAP and Medicaid), holding the administration accountable, and protecting the environment.",OWN,[S.bpMcC,S.vnlMcC]]],
+  checks:[["The extra ICE money bill passed the House 214 to 212.","House roll call 214, Jun 9, 2026: 214 yes, 212 no.","accurate"],["\"Nearly half of Minnesotans don't have a passport.\"","Could not be checked.","cant"]],
+  src:[["Official House issue pages",S.bmHouse[1]],["House roll call 214, Jun 9, 2026",S.clerk214[1]],["House roll call 69, Feb 11, 2026",S.clerk69[1]],["Ballotpedia survey",S.bpMcC[1]]]},
+ {name:"Paul Wikstrom",sum:"Has a seven-point fraud plan with audits and whistleblower rewards. Wants no tax on tips or overtime and more federal grants for local police, and joined a legal challenge to Minnesota's Election Day \"vouching.\"",
+  issues:[["Taxes and spending","Wants no tax on tips or overtime, a bigger child tax credit, an end to the estate tax, and lower deficits.",OWN,[S.pwSite,S.bpWik]],
+   ["Fraud and oversight","A seven-point plan: longer time limits to prosecute fraud, eligibility checks before payment, stronger inspectors general, whistleblower rewards, AI tools to catch fraud, and required audits of major federal spending.",OWN,[S.pwSite,S.bpWik]],
+   ["Public safety","Would expand federal grants for local police, toughen penalties for attacking or fleeing police, and use federal-local task forces against repeat violent offenders.",OWN,[S.pwSite]],
+   ["Schools","Wants schools to focus on academics, \"not political agendas,\" and to expand vocational training.",OWN,[S.pwSite,S.bpWik]],
+   ["Health care","Wants price transparency, buying insurance across state lines, and easier access to generic and imported drugs.",OWN,[S.pwSite,S.bpWik]],
+   ["Immigration and ICE","Backs border security to stop fentanyl, and proposes funding refugee vetting and immigration-fraud detection. No ICE position found.",OWN,[S.pwSite]],
+   ["Voting rules","Joined a legal challenge to Minnesota's \"vouching,\" which lets a registered voter vouch for someone registering on Election Day without ID or proof of address.",OWN,[S.pwSite,S.dsVouch]],
+   ["Surveillance, Flock cameras and privacy","",NONE,[]],
+   ["Environment and energy","Wants more U.S. energy production through fewer regulations, and energy independence.",OWN,[S.pwSite,S.bpWik]],
+   ["Abortion","",NONE,[]],
+   ["Guns","",NONE,[]],
+   ["Top stated priorities","Stopping fraud, affordability, and jobs with less red tape.",OWN,[S.bpWik,S.pwSite]]],
+  checks:[["\"In 2024 he stopped election fraud in House District 40B.\"","The judge ruled only that the winning candidate did not meet the residency rule. The report mentions no finding of fraud.","misleading"],["(Made by him about his opponent) She \"said nothing\" when \"$9 billion was stolen in COVID fraud.\"","$9 billion was an early, unproven estimate about Medicaid-type billings, not a proven COVID-fraud total. Whether she said nothing could not be checked.","misleading"]],
+  src:[["Campaign website",S.pwSite[1]],["Ballotpedia survey",S.bpWik[1]],["Daily Signal, Jun 12, 2026",S.dsVouch[1]]]}
+]},
+{id:"stsen",title:"State Senator, District 41",note:"Vote for one.",bal:"News came from left-center outlets (MPR, Star Tribune, MinnPost), a center outlet (FOX 9) and a far-right outlet (Alpha News, rated questionable by MBFC). Local papers were not rated.",cands:[
+ {name:"Judy Seeberger",sum:"Wrote a bill for an independent fraud watchdog and voted for the 2026 ICE Accountability bill. Voted for a 2026 gun package with an assault-weapons ban, and carried a ban on PFAS in products.",
+  issues:[["Taxes and spending","Wants tax cuts and spending restraint, would end the state tax on Social Security entirely, and wants more property-tax relief for seniors. A news report says she voted for the 2023 gas-tax and fee increases.",OWN,[S.seebSite,S.emvgSeeb,S.alpha]],
+   ["Fraud and oversight","Calls fraud unacceptable, and backs electronic check-ins for home-care visits, payment holds and nonprofit grant oversight. Was the only author of an inspector general bill that never got a hearing.",OWN,[S.seebSite,S.emvgSeeb,S.sf3443]],
+   ["Public safety","Cites public-safety aid, tougher fentanyl penalties, higher penalties for assaulting EMS workers, and letting students carry Narcan.",OWN,[S.seebWins,S.emvgSeeb,S.hastForum]],
+   ["Schools and teacher pay","No teacher-pay position. Wrote bills on Narcan in schools, limits on secluding students, and special-education notices.",OWN,[S.seebAuthor]],
+   ["Health care costs","Says she would protect access without more spending, and wrote a bill to stop for-profit insurers charging different anesthesia rates.",OWN,[S.emvgSeeb,S.seebAuthor]],
+   ["Immigration and ICE","Voted yes on the 2026 ICE Accountability bill, and no on the 2025 bill removing undocumented adults from MinnesotaCare. Her ad says she will stand up to ICE.",OWN,[S.sj0511,S.sj0609,S.seebMedia]],
+   ["Voting rules","",NONE,[]],
+   ["Surveillance, body cameras and privacy","Voted yes on a 2025 amendment to make body-camera video public when an elected official is charged with a felony, and yes on the larger 2025 public safety bill. No Flock position found.",OWN,[S.sj0430,S.sj0518]],
+   ["Environment, water and PFAS","Carried Amara's Law, a ban on PFAS added to products, and says her own well is contaminated. Wrote Hastings water-plant bills and a proposed tax on PFAS makers.",OWN,[S.seebSite,S.seebAuthor,S.hastForum]],
+   ["Abortion","Voted yes on the 2023 state law protecting abortion rights.",OWN,[S.sj2023,S.bpSeeb]],
+   ["Guns","Voted yes on the 2026 Senate gun package that includes an assault-weapons ban. Calls herself a gun owner, and wrote tougher straw-purchase penalties.",OWN,[S.sj0504,S.strib,S.fox9gun]],
+   ["Top stated priorities","Lower costs, health care access and PFAS, public safety, and working across party lines. Backs paid family leave with exemptions for small businesses.",OWN,[S.emvgSeeb,S.mprLeg,S.hastForum]]],
+  checks:[["She wrote a bill for an independent fraud watchdog.","She is the only author of S.F. 3443, but it never got a hearing.","accurate"],["She voted for the largest tax cut in state history.","Not independently confirmed.","cant"]],
+  src:[["Campaign priorities",S.seebSite[1]],["East Metro Voter Guide",S.emvgSeeb[1]],["Senate Journal, May 11, 2026",S.sj0511[1]],["MPR News, Oct 15, 2026",S.mprLeg[1]]]},
+ {name:"Tom Dippel",sum:"Wants cuts to gas, sales and Social Security taxes and an inspector general with subpoena power. Supports letting families use public money for other schools, and voted for a 2025 amendment to share arrest information with ICE.",
+  issues:[["Taxes and spending","Wants cuts to gas, sales and Social Security taxes, car tabs under $100, a rollback of spending growth, and taxes back to their level of five years ago.",OWN,[S.dipSite,S.emvgDip,S.mprLeg]],
+   ["Fraud and oversight","Backs an independent inspector general with subpoena power, and wrote bills for an automatic alert when a program overspends and for electronic home-care visit checks.",OWN,[S.emvgDip,S.dipBills,S.mprLeg]],
+   ["Public safety","Backs funding for law enforcement and school resource officers, and an electric-motorcycle safety bill.",OWN,[S.emvgDip,S.dipNews]],
+   ["Schools and teacher pay","No teacher-pay position. Co-wrote education freedom accounts that let families use state money for school choices, wants fewer state mandates on schools, and co-wrote an overdose-education bill. Chairs a charter school board.",OWN,[S.dipSite,S.hf2023]],
+   ["Health care costs","No broad health-cost position. Voted yes on removing undocumented adults from MinnesotaCare in 2025.",OWN,[S.dipBills,S.hj0609]],
+   ["Immigration and ICE","Voted yes on a 2025 amendment that would have required sharing information with ICE and reporting arrests; it failed 67-67. Wrote in support of telling ICE about violent-crime arrests.",OWN,[S.hj0425,S.dipNews]],
+   ["Voting rules","",NONE,[]],
+   ["Surveillance, body cameras and privacy","Co-wrote a bill to ban traffic-enforcement cameras, which got no hearing. On a large 2025 public safety bill with body-camera rules, no vote is recorded for him the first time, and he voted yes on the final version. No Flock position found.",OWN,[S.hf2154,S.hj0518]],
+   ["Environment, water and PFAS","Wrote Hastings water-treatment bills, says $17.5 million passed, and opposes PFAS exemptions for big companies.",OWN,[S.dipSite,S.dipNews,S.hastForum]],
+   ["Abortion","",NONE,[]],
+   ["Guns","No stated position. His newsletter on the Annunciation shooting covers mental health and school security, not gun laws.",NONE,[S.dipNews]],
+   ["Top stated priorities","Tax cuts, rolling back mandates, a business-friendly climate, and fraud accountability.",OWN,[S.emvgDip,S.mprLeg,S.hastForum]]],
+  checks:[["He wrote the Hastings water-treatment bills.","Official records list him as House author.","accurate"],["He helped stop over $8 billion in tax increases.","Not independently confirmed.","cant"]],
+  src:[["Campaign priorities",S.dipSite[1]],["East Metro Voter Guide",S.emvgDip[1]],["House Journal, Apr 25, 2025",S.hj0425[1]],["MPR News, Oct 15, 2026",S.mprLeg[1]]]}
+]},
+{id:"sthouse",title:"State Representative, District 41A",note:"Vote for one.",bal:"The only news found was MinnPost (left-center) and the Cottage Grove Journal (not rated). Most points rest on the candidates' own words and official records.",cands:[
+ {name:"Cole Birkeland",sum:"Wants full school funding, a full audit of state programs, and clearer medical bills. Opposes government and corporate surveillance of personal data, with no Flock position.",
+  issues:[["Taxes and spending","Would lower property-tax burdens and let businesses deduct investments right away, and would weigh tax changes only after growing the economy.",OWN,[S.birkSite,S.emvgBirk]],
+   ["Fraud and oversight","Wants tougher penalties and prosecution, a full audit of state programs, screening of applicants, and on-site inspections.",OWN,[S.birkSite,S.emvgBirk,S.bpBirk]],
+   ["Public safety","Wants a visible police presence, support for local police, and moving EMS toward local control.",OWN,[S.emvgBirk]],
+   ["Schools and teacher pay","Wants schools adequately funded, good teachers kept, kids safe, and literacy raised. No specific teacher-pay plan.",OWN,[S.birkSite]],
+   ["Health care costs","Wants lower costs through clearer medical bills, insurance premiums and drug prices.",OWN,[S.birkSite]],
+   ["Immigration and ICE","No ICE-specific position. Says he would defend civil rights against federal overreach.",OWN,[S.birkSite,S.minnpost]],
+   ["Voting rules","Lists voting rights among the civil rights to protect, with no specific rules.",OWN,[S.birkSite]],
+   ["Surveillance, body cameras and privacy","Opposes government overreach and corporate surveillance of personal data. No Flock position found.",OWN,[S.birkSite,S.bpBirk]],
+   ["Environment, water and PFAS","Wants clean water for all and protection of the St. Croix Valley, and names PFAS as a cost burden.",OWN,[S.birkSite,S.bpBirk,S.minnpost]],
+   ["Abortion","",NONE,[]],
+   ["Guns","",NONE,[]],
+   ["Top stated priorities","Affordability and the economy, the environment, education, and working across party lines.",OWN,[S.emvgBirk,S.cgjBirk]]],
+  checks:[["He has been legal counsel to local governments.","No independent record found.","cant"]],
+  src:[["Campaign priorities",S.birkSite[1]],["East Metro Voter Guide",S.emvgBirk[1]],["Ballotpedia survey",S.bpBirk[1]]]},
+ {name:"Wayne A. Johnson",sum:"Says fraud is his top priority and wrote an amendment to refund budget surpluses. Voted for a 2025 amendment to share arrest information with ICE.",
+  issues:[["Taxes and spending","Says the state has a spending problem and needs no new revenue. Wrote a constitutional amendment to refund budget surpluses, which failed 67-67, and wants car-tab and property-tax relief made permanent.",OWN,[S.emvgJohn,S.hf4,S.johnNews]],
+   ["Fraud and oversight","Says fraud is his top priority, backs a legislative inspector general, wants agency heads to report to the Legislature, and wrote a bill adding checks before housing-agency funding.",OWN,[S.emvgJohn,S.johnNews,S.johnAuthor]],
+   ["Public safety","Says to listen to law enforcement, wants school resource officers available, and wrote funding for violent-crime enforcement teams.",OWN,[S.emvgJohn,S.johnNews,S.johnAuthor]],
+   ["Schools and teacher pay","No teacher-pay position. Wants surplus money to go to schools, supports school security grants, and co-wrote a teachers' retirement bill.",OWN,[S.johnNews,S.johnSite]],
+   ["Health care costs","Voted yes on removing undocumented adults from MinnesotaCare in 2025. Highlights hospital aid and Medicaid work requirements.",OWN,[S.hj0609,S.johnNews]],
+   ["Immigration and ICE","Voted yes on a 2025 amendment that would have required sharing information with ICE and reporting arrests; it failed 67-67.",OWN,[S.hj0425]],
+   ["Voting rules","",NONE,[]],
+   ["Surveillance, body cameras and privacy","Wrote funding for school-bus stop-arm cameras, and voted yes on the large 2025 public safety bill with body-camera rules. No Flock position found.",OWN,[S.johnSite,S.hj0425,S.hj0518]],
+   ["Environment, water and PFAS","Pushed a bill on illegal medical-waste dumping, plus Lake Elmo well permits and a Cottage Grove clean-water tax exemption. No PFAS statement found.",OWN,[S.johnAuthor,S.minnpost]],
+   ["Abortion","",NONE,[]],
+   ["Guns","Backs mandatory minimum sentences for repeat gun offenders and tougher straw-purchase penalties, and called the governor's special-session gun plan political theater.",OWN,[S.johnNews]],
+   ["Top stated priorities","Stopping fraud, lowering the tax burden, and affordability.",OWN,[S.emvgJohn]]],
+  checks:[["He wrote the surplus-refund amendment.","He is first of 31 authors; it failed 67-67.","accurate"],["The Senate passed the original inspector general bill 60-7.","Not independently confirmed.","cant"]],
+  src:[["Campaign website",S.johnSite[1]],["East Metro Voter Guide",S.emvgJohn[1]],["House Journal, Apr 25, 2025",S.hj0425[1]]]}
+]},
+{id:"gov",title:"Governor and Lieutenant Governor",note:"Vote for one team.",bal:"Coverage came from center outlets (FOX 9, KTTC), left-center outlets (MPR, KAXE, NPR) and one right-leaning outlet (Fox News, on one point). Candidate C had no independent news coverage and was left out of both debates.",cands:[
+ {name:"Amy Klobuchar and Ben Schierer",sum:"Promises a day-one audit, surprise inspections and new computer systems to stop waste, with no tax increases. Critical of ICE tactics, and wants to fix health costs within today's system.",
+  issues:[["Taxes and spending","Rules out tax increases, and wants a full review of the tax system, a top-to-bottom audit of state agencies, and tax breaks for small-business research, worker training and farm equipment.",OWN,[S.kaxeGov,S.kaxeDeb1,S.fox9Deb]],
+   ["Fraud and oversight","Would check grants before paying them, make surprise inspections, keep a do-not-pay list of convicted fraudsters, give prosecutors more time to charge fraud, replace old state computer systems, and bring in a new leadership team.",OWN,[S.kaxeGov,S.mprDeb,S.kttcGov26]],
+   ["Public safety","Would give state grants to hire and keep police, set up a regional gang-violence task force, and expand state crime labs.",OWN,[S.klobSafety,S.fox9Deb,S.kttcGov01]],
+   ["Schools","Would fund research-backed reading and math teaching and tutoring, build rural teacher pipelines, and ban cellphones in classrooms.",OWN,[S.kaxeGov]],
+   ["Health care","Backs the Affordable Care Act, and wants free or low-cost cancer screening, state bulk drug buying, and permanent protection for a drug-discount program. In 2019 she backed a public option, not Medicare for All.",OWN,[S.kaxeGov,S.kaxeDeb1,S.pbs2019]],
+   ["Immigration and ICE","Said at her campaign launch she wanted the federal ICE surge and its tactics out of Minnesota. In the U.S. Senate she voted no on final passage of the Laken Riley Act.",OWN,[S.senLR,S.npr,S.foxnews]],
+   ["Voting rules","No stated position as a governor candidate. In the U.S. Senate she sponsored bills for same-day and automatic voter registration (2025) and voted to advance a federal voting-rights bill (2022).",OWN,[S.klobPR,S.sen9,S.jurist]],
+   ["Surveillance and Flock cameras","",NONE,[]],
+   ["Environment and water","Would extend the state's clean-water and outdoors fund, upgrade water systems and protect the Boundary Waters. Backs the Nashwauk steel-mill project, says local communities should decide on data centers, and would review the current ban on copper-sulfide mining.",OWN,[S.klobCons,S.fox9Deb,S.kaxeDeb1]],
+   ["Abortion","Voted in the U.S. Senate in 2022 to advance a federal bill protecting abortion access nationwide. Her campaign site does not address abortion.",OWN,[S.sen65,S.fox9Deb,S.reformerDeb]],
+   ["Guns","Pledges to sign the state gun package passed by the Minnesota Senate (safe storage, an assault-weapons ban, school security), and voted for the 2022 federal Bipartisan Safer Communities Act.",OWN,[S.klobSafety,S.sen242,S.mprDeb]],
+   ["Top stated priorities","Lower costs, accountability and fighting fraud, public safety, and job training including 10,000 new apprenticeships.",OWN,[S.kaxeGov,S.klobSafety,S.fox9Deb]]],
+  checks:[["Helped fund new childcare in Luverne.","A $2.6M federal grant helped fund it; KTTC rated it true.","accurate"],["(Made about her in an opponent's ad) She has no plan to stop fraud.","FOX 9 found a detailed anti-fraud plan on her website.","false"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeGov[1]],["Campaign website, public safety",S.klobSafety[1]],["FOX 9 debate story, Oct 21, 2026",S.fox9Deb[1]],["U.S. Senate vote, Laken Riley Act",S.senLR[1]]]},
+ {name:"Lisa Demuth and Ryan Wilson",sum:"Wants an independent fraud investigator with real power and tax cuts for the lowest income brackets. Wants photo ID to vote and cooperation with federal immigration agents.",
+  issues:[["Taxes and spending","Would cut the two lowest income-tax rates, end state tax on Social Security, cap car-tab fees at $99, stop automatic gas-tax increases, cut property taxes by $150 million, return surpluses, and order $1 billion in agency savings.",OWN,[S.demSite,S.kaxeDeb1,S.fox9Deb]],
+   ["Fraud and oversight","Would replace all agency commissioners, hire forensic accountants, make surprise site visits, bar convicted welfare fraudsters for life, move benefit decisions from counties to the state, and put her running mate in charge of fraud oversight.",OWN,[S.demFraud,S.kttcDem,S.mprDeb]],
+   ["Public safety","Proposes a three-strikes law for violent crime, a felony for assaulting an officer, ending homeless encampments by executive order, police first in line for state aid to cities, and a gang task force.",OWN,[S.demSafety,S.kttcGov01,S.fox9Deb]],
+   ["Schools","Aims to get Minnesota back into the national top 10, replace standards she calls woke, join a new federal tax credit that funds scholarships including for private schools, put a resource officer in every school, and audit school spending.",OWN,[S.demEdu,S.kaxeGov]],
+   ["Health care","Backs reinsurance, the state program that keeps premiums down, and says putting more people on public plans would not lower costs. Wants better rural access to care. A news report said she had no formal health plan as of Oct 1.",NEWS,[S.kaxeDeb1,S.fox9Deb,S.kttcGov01]],
+   ["Immigration and ICE","Urged the state in Jan 2026 to honor ICE requests to hold people in jail and to cooperate with federal agents.",NEWS,[S.fox9ICE,S.kttcGov01]],
+   ["Voting rules","Says she would pass a voter ID law.",OWN,[S.kaxeGov]],
+   ["Surveillance and Flock cameras","",NONE,[]],
+   ["Environment and water","Opposed the governor's executive order on mining near the Boundary Waters and backs Iron Range mining. Wants permit timelines cut 25%, the state ban on new nuclear plants repealed, and local control over data centers. Nothing found on water.",OWN,[S.vnl,S.fox9Deb,S.kaxeDeb1]],
+   ["Abortion","Was first of 30 authors on a 2023 state bill to ban late-term abortions and license abortion clinics, and signed a 2023 letter urging a veto of the state abortion-rights law. Her campaign site does not address abortion.",OWN,[S.hf1809,S.demHF1,S.fox9Deb]],
+   ["Guns","Reported to have voted against the 2023 red-flag law. As leader of the state House she has not allowed a floor vote on the Senate-passed assault-weapons ban, saying it must go through committees first. Favors school security, mental-health aid, and minimum sentences for repeat gun offenders.",OWN,[S.demSafety,S.wcco,S.reformerGun]],
+   ["Top stated priorities","Lower taxes and costs, stop fraud and waste, and make Minnesota more competitive.",OWN,[S.kaxeGov,S.demSite,S.kttcDem]]],
+  checks:[["Served on the early-childhood committee and worked on family child-care rules.","KTTC checked legislative records and confirmed it.","accurate"],["(Made about her in a debate) She wrote an anti-abortion bill that criminally punishes doctors and has no rape or incest exception.","The 2023 bill found does have a rape and incest exception if the crime was reported, and no criminal penalty for doctors was found in its summary. Another bill may exist.","cant"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeGov[1]],["Campaign website, affordability plan",S.demSite[1]],["FOX 9 debate story, Oct 21, 2026",S.fox9Deb[1]],["2023 bill HF 1809",S.hf1809[1]]]},
+ {name:"Steven Young and Jane Kirby",sum:"Wants ICE abolished, Minnesota made a sanctuary state, and a government health plan for everyone. Wants green jobs and to stop handing state programs to private groups.",
+  issues:[["Taxes and spending","No tax position. Proposes publicly funded green-jobs and green-defense programs and a universal basic income.",OWN,[S.kaxeGov,S.youngSite]],
+   ["Fraud and oversight","Would stop handing state programs to private groups, so only accountable state workers spend state money, and would cut fraud by addressing its causes.",OWN,[S.kaxeGov,S.youngSite]],
+   ["Public safety","Proposes neighborhood-based, state-backed defense against federal overreach, and a truth-and-reconciliation process on the federal immigration surge in Minnesota.",OWN,[S.kaxeGov,S.youngSite,S.ivgYoung]],
+   ["Schools","Says schools should be teacher-led, parent-informed and fully funded.",OWN,[S.kaxeGov,S.ivgYoung]],
+   ["Health care","Supports Medicare for All.",OWN,[S.youngSite,S.ivgYoung]],
+   ["Immigration and ICE","Wants ICE abolished, Minnesota made a sanctuary state, and no immigrant detention in the Whipple Building.",OWN,[S.kaxeGov,S.youngSite,S.ivgYoung]],
+   ["Voting rules","Strongly supports voting without a photo ID.",OWN,[S.ivgYoung]],
+   ["Surveillance and Flock cameras","No position on license-plate cameras found. Wrote that past online child-safety laws expanded the surveillance state.",OWN,[S.ivgYoung]],
+   ["Environment and water","Would ban very large data centers, create green jobs, and end factory farming. Nothing found on water.",OWN,[S.youngSite,S.kaxeGov,S.ivgYoung]],
+   ["Abortion","Says elective abortion should be allowed whenever the pregnant person consents.",OWN,[S.ivgYoung]],
+   ["Guns","Said background checks seem fine, and wrote that people who won't take up arms against the government don't deserve to own a gun.",OWN,[S.ivgYoung]],
+   ["Top stated priorities","Holding ICE accountable, a united defense against federal overreach, and green jobs.",OWN,[S.kaxeGov,S.youngSite]]],
+  checks:[["Minnesota hasn't had a voter-fraud problem.","Records show a small number of charged cases; no clear verdict.","cant"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeGov[1]],["Campaign website",S.youngSite[1]],["iVoterGuide answers",S.ivgYoung[1]]]}
+]},
+{id:"sos",title:"Secretary of State",note:"Runs Minnesota's elections. Vote for one.",bal:"Coverage came from center outlets (FOX 9, KTTC, KSTP) and a left-center outlet (MPR). No right-leaning outlet covered this race.",cands:[
+ {name:"Steve Simon",sum:"Wants to keep today's voting rules, including same-day registration. Refused federal demands for Minnesota's full voter list and won in court.",
+  issues:[["Voting rules and ID","Opposes a photo-ID-only rule, defends today's list of accepted documents and vouching, and says any photo-ID law would need free IDs.",OWN,[S.kaxeSos,S.fox9Simon,S.mprSos]],
+   ["Voter data and federal requests","Refused the Justice Department's demand for the full voter file, saying public data can be shared but not Social Security or driver's license numbers. A federal judge dismissed the lawsuit on Aug 17, 2026.",OWN,[S.sosStmt,S.kttcDOJ,S.mprSos]],
+   ["Fraud and election security","Says elections are secure, points to routine checks for non-citizens, double voting and deceased voters, and says his office passes business-filing data to state investigators.",OWN,[S.kaxeSos,S.fox9Simon,S.mprSos]],
+   ["Ballot access","Wrote the law letting any eligible voter vote from home, and backs same-day registration and election materials in other languages. Nothing found on rules for getting onto the ballot.",OWN,[S.simonSite,S.kaxeSos,S.fox9Simon]],
+   ["Privacy of voter data","Wants Social Security and driver's license numbers kept from federal agencies, and highlights the program that keeps abuse survivors' addresses confidential.",OWN,[S.simonSite,S.kaxeSos,S.fox9Simon]],
+   ["Top stated priorities","Defend the freedom to vote against federal interference, protect voter data, keep current reforms, and open more of the election process to public view.",OWN,[S.kaxeSos,S.fox9Simon,S.mprSos]]],
+  checks:[["Minnesota ranked number one in MIT's elections index.","Confirmed for 2024 data, through his own office's release.","accurate"],["A similar Kansas law turned away about 31,000 eligible voters.","A court found 31,089 applicants were denied registration, under a citizenship-proof rule rather than a photo-ID rule.","mostly"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeSos[1]],["Secretary of State statement, Aug 17, 2026",S.sosStmt[1]],["MPR News, Oct 9, 2026",S.mprSos[1]]]},
+ {name:"Tad Jude",sum:"Wants a photo ID requirement and checks against a federal citizenship database. Wants a unit that screens business filings for fraud.",
+  issues:[["Voting rules and ID","Would require photo ID to vote, through the Legislature or another public vote, tighten vouching, and limit voting to citizens.",OWN,[S.kaxeSos,S.fox9Jude,S.kttcJude]],
+   ["Voter data and federal requests","Would start from a working relationship with the Justice Department while protecting private data, and would use a federal citizenship-check system to clean voter rolls.",OWN,[S.kaxeSos,S.judeSite,S.mprSos]],
+   ["Fraud and election security","Proposes a business integrity unit to screen business filings and send red flags to state investigators or the FBI, plus more active review of audit reports.",OWN,[S.kaxeSos,S.mprSos,S.fox9Jude]],
+   ["Ballot access","No position on candidate ballot access found. Supports early voting at city halls and courthouses staffed by election judges.",NEWS,[S.fox9Jude]],
+   ["Privacy of voter data","Would protect private voter data needed for people's safety, and highlights the program that keeps abuse survivors' addresses confidential.",OWN,[S.kaxeSos,S.judeSite,S.mprSos]],
+   ["Top stated priorities","Secure the vote, end what he calls fraud tourism, and hold a public vote on bringing back the old state flag. The Legislature, not this office, controls the flag.",OWN,[S.kaxeSos,S.bpJude,S.kttcJude]]],
+  checks:[["The 2012 voter-ID amendment failed only because non-votes counted as no.","No beat yes outright among people who voted on it, about 54% to 46%.","false"],["A national think tank ranks Minnesota 45th of 50 on election security.","The scorecard page would not show state ranks.","cant"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeSos[1]],["Campaign website",S.judeSite[1]],["FOX 9, Oct 20, 2026",S.fox9Jude[1]]]},
+ {name:"Seth Kuhl-Stennes",sum:"Opposes voter ID and wants ranked-choice voting and public campaign financing. Wants state money pulled out of fossil fuels and weapons makers.",
+  issues:[["Voting rules and ID","Opposes voter ID laws as barriers to voting.",OWN,[S.kaxeSos]],
+   ["Voter data and federal requests","Election records should stay with state and local governments, which should protect voter information.",OWN,[S.kaxeSos]],
+   ["Fraud and election security","Says existing safeguards work, and would keep paper ballots.",OWN,[S.kaxeSos,S.kttcSeth]],
+   ["Ballot access","Would end the legal split between major and minor parties, and add public campaign financing, proportional representation in the state House, and ranked-choice voting for statewide offices.",OWN,[S.kaxeSos,S.bpSeth,S.kttcSeth]],
+   ["Privacy of voter data","Election materials should stay protected by state and local governments.",OWN,[S.kaxeSos]],
+   ["Top stated priorities","Election reform; moving state investments out of weapons, fossil fuels and nuclear power; and support for co-ops and workers.",OWN,[S.kaxeSos,S.bpSeth,S.kttcSeth]]],
+  checks:[["Voter fraud is incredibly rare.","Reporters found 123 election-crime cases statewide since 2020, mostly people on probation voting.","mostly"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeSos[1]],["KTTC, Aug 18, 2026",S.kttcSeth[1]]]},
+ {name:"George \"Chip\" Tangen",sum:"Opposes a strict photo-ID-only rule and supports backup ballots for voters whose eligibility is questioned. Wants easier ballot access for small parties and independents.",
+  issues:[["Voting rules and ID","Says showing ID is good practice but opposes an absolute ID requirement, and would give provisional ballots to voters whose eligibility is questioned.",OWN,[S.kaxeSos,S.bpTangen]],
+   ["Voter data and federal requests","Minnesota should run its own elections, and he opposes federal intrusion no matter which party is in power.",OWN,[S.kaxeSos,S.tangenQ]],
+   ["Fraud and election security","Wants high security standards and provisional-ballot checks, and says an office-holder from neither major party would best serve public confidence.",OWN,[S.kaxeSos,S.bpTangen,S.mprSos]],
+   ["Ballot access","Would allow online petition signing, give candidates more time, require fewer signatures, and backs the state's minor-party ballot access bill.",OWN,[S.kaxeSos,S.tangenQ,S.kttcTangen]],
+   ["Privacy of voter data","Says online petitions would keep neighbors from seeing who signed.",OWN,[S.tangenQ]],
+   ["Top stated priorities","A nonpartisan office, easier ballot access for small parties and independents, voter confidence, and redoing the state flag process.",OWN,[S.bpTangen,S.kttcTangen,S.mprSos]]],
+  checks:[["The current Secretary did not appeal a 2020 court case.","A case record lists no further appeal on the merits, but this was not fully confirmed.","cant"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeSos[1]],["Ballotpedia survey",S.bpTangen[1]],["KTTC, Aug 13, 2026",S.kttcTangen[1]]]}
+]},
+{id:"aud",title:"State Auditor",note:"Checks how local governments spend money. Vote for one.",bal:"All news coverage found came from center or left-center outlets. No right-leaning outlet covered these candidates' stances.",cands:[
+ {name:"Zack Filipovich",sum:"Wants to give local governments guidance and training to stop fraud early. Wants to explain the office's data through public forums in all 87 counties.",
+  issues:[["Fraud detection and oversight","Would give local finance officials guidance and resources so they can spot weak points and stop fraud early.",OWN,[S.kaxeAud,S.kttcAud,S.wdioZack]],
+   ["Technology and data transparency","Wants the office to explain the story behind its data through open houses and public forums, not just publish reports.",OWN,[S.zackIssues,S.mprAud,S.wdioZack]],
+   ["Local government rules and spending","No stated position on state mandates. Says every local tax dollar should be accounted for, and wants to train local governments as accountants become scarce.",OWN,[S.kaxeAud,S.mprAud]],
+   ["Independence and staffing","Plans to cut staff turnover, address a shortage of finance workers in greater Minnesota, and visit all 87 counties. Nothing found on the office's independence.",OWN,[S.kaxeAud,S.mprAud]],
+   ["Surveillance and privacy","",NONE,[]],
+   ["Top stated priorities","Transparency and accountability, strengthening communities, and communicating and building trust.",OWN,[S.zackIssues,S.kttcAud,S.fox21]]],
+  checks:[["He is the only accountant in the race.","Two outlets repeated it, but neither checked it.","cant"],["Former Duluth city councilor, 2014 to 2022.","A news report confirms two terms in that period.","accurate"]],
+  src:[["Campaign website","https://www.zackformn.com/issues"],["KAXE candidate guide, Sep 28, 2026",S.kaxeAud[1]],["MPR News, Oct 23, 2026",S.mprAud[1]],["Duluth News Tribune",S.dnt[1]]]},
+ {name:"Scott Jensen",sum:"Proposes surprise audits, whistleblower protection, and fraud investigators who use AI. Wants fewer state rules forced on local governments without money to pay for them.",
+  issues:[["Fraud detection and oversight","Proposes random, unannounced audits, binding checks on service providers, ongoing compliance reviews, fraud-reporting channels and whistleblower protection.",OWN,[S.jensenSite,S.kttcAud,S.mprAud]],
+   ["Technology and data transparency","Would hire forensic investigators and AI specialists, and says the bigger need is a culture of competence.",OWN,[S.kaxeAud,S.kttcAud]],
+   ["Local government rules and spending","Would give lawmakers data on the true cost of unfunded state mandates and aims to reduce them. Only the Legislature can change mandates.",OWN,[S.jensenSite,S.mprAud]],
+   ["Independence and staffing","Says the auditor works independently, and wants to build a team of mission-driven financial experts.",OWN,[S.kaxeAud,S.mprAud0803]],
+   ["Surveillance and privacy","",NONE,[]],
+   ["Top stated priorities","Fighting waste, fraud and abuse; fewer unfunded mandates; reports on public pension health; and a shared accountability system with other state officials.",OWN,[S.kaxeAud,S.fox9Aud,S.mprAud]]],
+  checks:[["Former state senator.","State records show he served 2017 to 2021.","accurate"],["He will dramatically reduce unfunded mandates.","A promise, and only the Legislature can change mandates.","cant"]],
+  src:[["Campaign website",S.jensenSite[1]],["KAXE candidate guide, Sep 28, 2026",S.kaxeAud[1]],["Legislative Reference Library",S.lrlJensen[1]]]},
+ {name:"Jay Reeves",sum:"Wants real-time fraud detection and a public website showing where money goes. Says the office's technology is outdated.",
+  issues:[["Fraud detection and oversight","Would use data tools to catch fraud in near real time and move the office from reacting to preventing.",OWN,[S.kaxeAud,S.kaal,S.mprAud]],
+   ["Technology and data transparency","Says the office's technology is outdated, and wants a public interactive website, data dashboards and strong cybersecurity.",OWN,[S.kaxeAud,S.wdioReeves,S.mprAud]],
+   ["Local government rules and spending","No direct position on mandates. Wants simpler state reporting for local governments, and money controls built into programs before they are approved.",OWN,[S.kaxeAud,S.wdioReeves]],
+   ["Independence and staffing","Pledges to stay independent of political parties. No staffing plan found.",OWN,[S.kaxeAud,S.kttcAud,S.wdioReeves]],
+   ["Surveillance and privacy","No stated position. His campaign website could not be read.",NONE,[]],
+   ["Immigration and health care","Declined to answer, saying they are outside the auditor's job.",OWN,[S.ivgReeves]],
+   ["Top stated priorities","Simpler state reporting, real-time fraud detection, and a public website showing the data.",OWN,[S.kaxeAud,S.kaal,S.wdioReeves]]],
+  checks:[["About 17 years of military service, retired Major.","Confirmed as an Army veteran; rank and years were not confirmed.","cant"]],
+  src:[["KAXE candidate guide, Sep 28, 2026",S.kaxeAud[1]],["WDIO, Dec 29, 2025",S.wdioReeves[1]],["MPR News, Oct 23, 2026",S.mprAud[1]]]}
+]},
+{id:"ag",title:"Attorney General",note:"The state's top lawyer. Vote for one.",bal:"Coverage came from center, left-center and left outlets. No right-leaning news report on either candidate's stances was found.",cands:[
+ {name:"Keith Ellison",sum:"Sued insulin makers over prices and sued the federal government over the ICE operation. Backed tougher fraud penalties and more fraud investigators.",
+  issues:[["Fraud prosecution","Cites 350+ Medicaid fraud convictions. Backed a law raising fraud penalties and adding 18 fraud-unit staff, and got $1 million-plus Medicaid theft ranked as a prison-level crime.",OWN,[S.agMed,S.kttcAG,S.fox9Ell]],
+   ["Violent crime and public safety","Says his office helps county attorneys with murder, assault and sex-crime cases, and its criminal division has grown to 12 prosecutors. Has also sued the gunmaker Glock.",OWN,[S.kaxeAG,S.agHanson,S.fox9Sch]],
+   ["Consumer protection and health costs","Calls lowering costs his main goal, citing suits against insulin makers (a $35 cap), Juul, meatpackers and big corporate landlords, plus a wage-theft division.",OWN,[S.ellisonSite,S.fox9Ell,S.reformer]],
+   ["Immigration and ICE","Sued the Department of Homeland Security in Jan 2026 to stop the federal immigration surge; a judge denied an early order and the case continues. Says his office has sued the current federal administration about 75 times.",OWN,[S.agSurge,S.kimt,S.mprAGdebate]],
+   ["Surveillance and Flock cameras","No stated position on Flock cameras. Points to the state's consumer data privacy law and a $7.1 million settlement with General Motors over selling drivers' location data.",OWN,[S.kaxeAG,S.agGM]],
+   ["Police accountability and body cameras","No 2026 position on body cameras. In the debate he cited pursuing evidence in the killings of Renee Good and Alex Pretti by federal agents.",NEWS,[S.mprAGdebate,S.reformer]],
+   ["Schools","No school policy proposals. Settled a lawsuit in Feb 2026 that protects about $530 million a year in federal school money.",OWN,[S.agEdu,S.kaxeAG]],
+   ["Health care plan","Led a single-payer Medicare for All bill while in Congress in 2018.",NEWS,[S.huff]],
+   ["Top stated priorities","Lowering family costs, prosecuting fraud and violent crime, and defending Minnesota from federal overreach.",OWN,[S.kaxeAG,S.fox9Ell,S.mprAG0928]]],
+  checks:[["(Made about him in an ad) He met with people later charged in the Feeding Our Future fraud case.","KSTP's Truth Test gave it a B: the meeting happened, but the ad overstates the help he offered.","mostly"],["His Medicaid fraud unit averages 5th nationally.","Federal reports ranked it 7th, 8th and 6th in recent years.","misleading"]],
+  src:[["Campaign website",S.ellisonSite[1]],["KAXE candidate guide, Sep 28, 2026",S.kaxeAG[1]],["KSTP Truth Test, Oct 22, 2026","https://kstp.com/politics/truth-test-ad-attacking-keith-ellison-gets-a-b/"],["AG office, Jan 31, 2026",S.agSurge[1]]]},
+ {name:"Ronald J. Schutz",sum:"Makes fraud his top priority and would back an independent inspector general. Would prosecute misuse of Flock camera data and keep biological males out of girls' sports.",
+  issues:[["Fraud prosecution","Makes fraud his top priority. Would watch nonprofits and anyone getting public money, bring criminal and civil cases, back an independent inspector general, and seek jail time for fraudsters.",OWN,[S.schutzSite,S.kttcAG,S.marshall]],
+   ["Violent crime and public safety","Says violent crime in Minneapolis has risen sharply. Would back police and help county attorneys with complex cases.",OWN,[S.schutzSite,S.kstpSch]],
+   ["Consumer protection and health costs","Points to his record as a trial lawyer against large companies and pledges to defend consumers. No health-cost plan found.",OWN,[S.schutzHome,S.marshall,S.reformer]],
+   ["Immigration and ICE","Says he would sue any federal administration that harms Minnesota, including the current one, and called for a joint federal-state investigation of the Pretti killing. No position on ICE enforcement itself found.",NEWS,[S.mprAGdebate,S.kttcAG,S.reformer]],
+   ["Surveillance and Flock cameras","Says using Flock cameras is a state and local decision, and that he would aggressively prosecute misuse of the camera data.",OWN,[S.kaxeAG]],
+   ["Police accountability and body cameras","No body-camera position found. Pledges to stand with law enforcement, and would pursue possible prosecution of the federal officers in the Pretti case.",OWN,[S.schutzSite,S.marshall,S.reformer]],
+   ["Schools","Would reverse the current legal opinion on transgender athletes and defend girls' sports. No general school policy.",OWN,[S.kaxeAG,S.marshall]],
+   ["Transparency","Committed to putting his stocks in a blind trust.",NEWS,[S.reformer]],
+   ["Top stated priorities","Prosecute fraud, support law enforcement, and restore fairness in girls' sports.",OWN,[S.kaxeAG,S.bpSchutz,S.fox9Sch]]],
+  checks:[["(Made about him in an ad) He defended insurers who rip people off and supports Medicare cuts.","KSTP's Truth Test gave it a D-minus.","false"],["Former chair of a national law firm and a military prosecutor.","Confirmed by a business magazine and other records.","accurate"]],
+  src:[["Campaign website",S.schutzSite[1]],["KAXE candidate guide, Sep 28, 2026",S.kaxeAG[1]],["KSTP Truth Test, Oct 22, 2026","https://kstp.com/politics/truth-test-ad-attacking-schutz-gets-d/"],["Marshall Independent, Apr 29, 2026",S.marshall[1]]]}
+]},
+{id:"sheriff",title:"Washington County Sheriff",note:"Open seat. The sheriff patrols Afton. Vote for one.",bal:"News came from the Pioneer Press (MBFC: right-center) and the Forest Lake Times (MBFC: left-center), so both leans are covered. Most of it is the candidates' own questionnaire answers printed by those papers.",info:"Records disagree on whether the Sheriff's Office uses license-plate readers. Its own Sept 2026 policy says it does, keeps the data 30 days unless tied to a case, and shares it only on written request from police or prosecutors. The state's public list does not include the office.",cands:[
+ {name:"Brian R. Mueller",sum:"Focuses on violent crime, mental health response and supporting staff, and opposes 287(g) immigration agreements. Wants clear rules on license-plate cameras; the city police department he leads runs 23 Flock cameras.",
+  issues:[["Top priorities","Reducing violent crime, the response to mental health and drug use, supporting staff, and community-focused service.",OWN,[S.mSite,S.ppGen,S.flPrim]],
+   ["Staffing and budget","Wants deputies, jail staff and dispatchers to have the training, staffing and wellness support they need, and to manage taxpayer money responsibly. No budget figures given.",OWN,[S.mSite,S.ppGen,S.ppPrim]],
+   ["Jail","Calls jail a turning point and wants mental-health screening, suicide prevention, and help with re-entry such as housing.",OWN,[S.mSite,S.wnnSh,S.flPrim]],
+   ["Mental health and drug crisis","Wants to expand programs pairing officers with mental-health workers, add crisis training, and pair treatment with holding drug traffickers accountable.",OWN,[S.mSite,S.ppPrim,S.cgj]],
+   ["License-plate (Flock) cameras","Calls the readers valuable when used responsibly, and wants clear county rules on use, access, how long data is kept, and sharing, with oversight. Gave no time limit. City records show the Stillwater police department he leads runs 23 Flock cameras, keeps data 30 days, and bans using them for immigration enforcement.",OWN,[S.flGen,S.stwPortal]],
+   ["Body-camera footage","No stated position. The office's current rule requires releasing footage within 14 days after a death from deputy force.",NONE,[S.wcBody]],
+   ["Immigration and ICE","Says the office should enforce Minnesota law, not do routine federal immigration enforcement. Opposes 287(g) agreements, but would work with federal agencies on serious crimes.",OWN,[S.ppPrim]],
+   ["Traffic and speeding","",NONE,[]],
+   ["Use of force and training","Stresses de-escalation when safe, protecting constitutional rights, and fair investigations of misconduct claims.",OWN,[S.mSite,S.ppPrim,S.flGen]]],
+  checks:[["23 years at the Sheriff's Office, ending as chief deputy.","Two news reports match; no personnel record was checked.","accurate"],["Governor-appointed member of the state Sentencing Guidelines Commission.","The commission lists him as a member but does not show who appointed him.","mostly"]],
+  src:[["Campaign website","https://www.muellerforsheriff.com"],["Pioneer Press Q&A, Oct 15, 2026",S.ppGen[1]],["Forest Lake Times voters guide, Oct 8, 2026",S.flGen[1]],["Stillwater police Flock portal",S.stwPortal[1]]]},
+ {name:"Jeremy Bolen",sum:"Wants license-plate data kept 7 days with dispatch-only access, audits, weekly public reports and public rules for body-cam video. Says immigration enforcement is not the sheriff's role, and wants to rebuild staffing.",
+  issues:[["Top priorities","Hiring and keeping staff, more mental-health and drug-treatment services, and transparency and accountability.",OWN,[S.bSite,S.ppGen,S.cgj]],
+   ["Staffing and budget","Wants to rebuild patrol, jail and dispatch staffing, compare pay with other agencies, pursue grants, and regularly check spending against results.",OWN,[S.bSite,S.ppGen,S.flPrim]],
+   ["Jail","Wants safe jails with mental-health care inside, and would connect people leaving custody with treatment, ID and housing. Says treatment beats unneeded jail time.",OWN,[S.bSite,S.wnnSh,S.ppPrim]],
+   ["Mental health and drug crisis","Proposes a countywide program pairing deputies with mental-health professionals.",OWN,[S.bSite,S.ppPrim,S.flPrim]],
+   ["License-plate (Flock) cameras","Sees the readers as useful tools, and proposes dispatch-only access, a 7-day data limit, a yearly audit, weekly public reports of hits, and public input before adding new technology.",OWN,[S.bSite,S.flGen,S.wnnPrim]],
+   ["Body-camera footage","Proposed public rules for releasing body-camera footage.",OWN,[S.flPrim]],
+   ["Immigration and ICE","His website says federal immigration enforcement is not the county sheriff's role. Says he would cooperate with federal partners only as the law requires.",OWN,[S.bSite,S.ppPrim]],
+   ["Traffic and speeding","Proposes a traffic unit aimed at distracted and impaired driving. Nothing specific to rural areas or Afton found.",OWN,[S.flPrim,S.ppPrim]],
+   ["Use of force and training","Wants modern training including de-escalation and crisis response, and says law enforcement is not exempt from the law.",OWN,[S.bSite,S.flGen,S.ppGen]]],
+  checks:[["His title is a Ramsey County Sheriff's commander and executive officer to the undersheriff.","Ramsey County's command-staff page does not list him.","cant"],["Most license-plate cameras in the county belong to city police departments.","The state list shows several city police departments using them, but no camera counts were found.","cant"]],
+  src:[["Campaign website, Vision",S.bSite[1]],["Pioneer Press Q&A, Oct 15, 2026",S.ppGen[1]],["Forest Lake Times voters guide, Oct 8, 2026",S.flGen[1]],["Woodbury News Net, Aug 12, 2026",S.wnnPrim[1]]]}
+]},
+{id:"mayor",title:"Afton Mayor",note:"Vote for one.",bal:"Only one news outlet covered this race: the Pioneer Press (MBFC: right-center). No outlet with another lean covered it.",cands:[
+ {name:"Bill Palmquist",sum:"Strengthened farmland and open-land rules and helped buy 40 acres of river bluff for a park. Says taxes should be as low as possible and pays for roads with cash, not loans.",
+  issues:[["Land use and growth","Says Afton should keep its rural identity and limit density, push back on state-required zoning, and keep watch on the Manning Avenue corridor study.",OWN,[S.palmSite,S.cc0217,S.pp]],
+   ["Farmland and open space","Lists preserving farmland and open space as a priority, and points to stronger farm and open-space rules and a new 40-acre bluff park.",OWN,[S.palmSite,S.pp]],
+   ["Taxes and city budget","Says property taxes should stay as low as possible while services and roads are kept up. City records show the levy rose 4.44% in 2026, and 4.9% is proposed for 2027, cut from 6.52% first proposed.",OWN,[S.palmSite,S.nl1026,S.pp]],
+   ["City efficiency and staff","Says he is running mainly to keep city staff stable and experienced through expected turnover. Nothing found on government websites or wasted staff time.",OWN,[S.palmSite,S.pp]],
+   ["Downtown and local business","Names a lively historic business district as a priority. Nothing found on reviving closed businesses or tourism.",OWN,[S.pp]],
+   ["Roads, speeding and road racing","Backs the pay-as-you-go road plan, and in July 2026 moved to lower the speed limit on 42nd and 44th Streets to 25 mph. Nothing found on road racing.",OWN,[S.palmSite,S.cc0721,S.pp]],
+   ["Water, sewer and PFAS","Says he keeps working with state agencies so homes on private wells have safe drinking water despite 3M PFAS pollution. He is the city's member on the county groundwater advisory committee.",OWN,[S.palmSite,S.appts]],
+   ["Policing and public safety","Says emergency services should be kept ready and funded, and moved to approve the 2027 fire district budget.",OWN,[S.cc0818,S.pp]],
+   ["Surveillance and Flock cameras","No stated position. In Aug 2026, when a council member asked about two possible Flock cameras, he said one was a radio antenna.",NONE,[S.cc0818]],
+   ["Transparency and communication","Says city hall should hear all competing views, and that he consults experts before complex decisions.",OWN,[S.palmSite,S.pp]],
+   ["Related public record","In May 2025 he moved to approve the other candidate's lot variance, which failed 2-3. In Jan 2026 he joined a 5-0 vote denying a later request.",OWN,[S.cc0520,S.cc0120]],
+   ["Top stated priorities","Experienced city staff, open space and farmland, environmental protection, and the historic business district.",OWN,[S.palmSite,S.pp]]],
+  checks:[["He worked to keep property taxes down.","Cuts from earlier proposals are documented, but the levy still rose 4.44% in 2026 and 4.9% is proposed for 2027.","mostly"],["The last road bond is repaid next year.","The 2014 road bonds are paid off in Feb 2027, but Aug 2026 minutes mention two road bonds still owed.","cant"]],
+  src:[["Campaign website","https://www.palmquistformayor.com"],["Pioneer Press Q&A, Oct 7, 2026","https://www.yahoo.com/news/politics/articles/2026-election-afton-mayoral-race-165500747.html"],["Afton city newsletter, Oct 2026",S.nl1026[1]],["Afton council minutes, Jul 21 and Aug 18, 2026",S.cc0721[1]]]},
+ {name:"Jake Solberg",sum:"Wants to energize downtown, help local businesses and make permits simpler. Wants families to be able to stay on and invest in their own land.",
+  issues:[["Land use and growth","Says Afton should keep its rural character while planning responsibly, without blocking all change.",OWN,[S.solVision]],
+   ["Farmland and open space","Would protect the St. Croix River and open spaces, and support parks and trails. Nothing found on farmland specifically.",OWN,[S.solVision]],
+   ["Taxes and city budget","",NONE,[]],
+   ["City efficiency and staff","Says permits and planning should be simpler and more predictable. Nothing found on staff levels or government websites.",OWN,[S.solVision]],
+   ["Downtown and local business","Would energize downtown by supporting local businesses and events, encouraging thoughtful investment, simplifying permits, and keeping its character.",OWN,[S.solVision]],
+   ["Roads, speeding and road racing","",NONE,[]],
+   ["Water, sewer and PFAS","",NONE,[]],
+   ["Policing and public safety","",NONE,[]],
+   ["Surveillance and Flock cameras","",NONE,[]],
+   ["Transparency and communication","Says City Hall should listen before deciding, decide in the open, set clear expectations, and treat residents as partners.",OWN,[S.solVision,S.solWho]],
+   ["Related public record","His own requests to adjust and split his lot were denied by the council 3-2 in May 2025 and 5-0 in Jan 2026. He said the plan was to build a home nearby for aging parents.",OWN,[S.pc0505,S.cc0520,S.cc0120]],
+   ["Top stated priorities","Keeping Afton's character, keeping families here (seniors aging in place, the next generation on family land), energizing downtown, and a better partnership between City Hall and residents. He did not answer the newspaper questionnaire.",OWN,[S.solVision,S.pp]]],
+  checks:[["He has gone through local permitting and attended planning and council meetings.","City minutes show him present as an applicant in May 2025, Nov 2025 (twice) and Jan 2026.","accurate"],["He has volunteered on city committees.","His name was not found in the 2025-2026 minutes checked, which would not prove it either way.","cant"]],
+  src:[["Campaign website, Vision page","https://jake4afton.com/vision/"],["Campaign website, About page","https://jake4afton.com/who/"],["Afton council minutes, May 20, 2025 and Jan 20, 2026",S.cc0520[1]]]}
+]},
+{id:"judge",title:"District Court Judge 38",note:"Open seat. Judges do not campaign on issues. Vote for one.",bal:"Coverage came from the Pioneer Press (MBFC: right-center) and MPR News (MBFC: left-center, names only). Neither added anything beyond the candidates' own words.",cands:[
+ {name:"Rebecca A. Waxse",sum:"About 20 years as a public defender and family lawyer. Got 72% in the state bar association's poll of local lawyers.",
+  issues:[["Experience","About 20 years running her own Stillwater practice and working as a part-time public defender in criminal, family and child-protection cases. Admitted to practice in 2006.",OWN,[S.msbaW,S.ppJ,S.wnnJ]],
+   ["Judicial approach","Says she would apply the law impartially, listen, and treat everyone with dignity, and that judicial rules bar her from giving views on issues like Flock or ICE.",OWN,[S.waxSite,S.msbaW,S.wnnJ]],
+   ["Bar association poll","Got 72.46% (100 of 138 votes) in the state bar association's poll of lawyers in the district. About 12% of members voted, and the bar says the poll is not an endorsement.",OWN,[S.msbaPoll,S.waxSite]],
+   ["Public discipline record","Says she has no criminal conviction and no public discipline. The official lawyer database could not be searched to confirm.",OWN,[S.msbaW]],
+   ["Endorsements","Lists endorsements from local officials and community groups on her website.",OWN,[S.waxSite]],
+   ["Top stated priorities","Efficient courts through preparation and reasonable deadlines, plain-language explanations of decisions, and helping people who represent themselves while staying impartial.",OWN,[S.wnnJ8,S.waxSite]]],
+  checks:[["She won the bar poll 72% to 28%.","The bar association's page shows 72.46% to 27.54%.","accurate"]],
+  src:[["Campaign website",S.waxSite[1]],["Bar association questionnaire",S.msbaW[1]],["Bar association poll page",S.msbaPoll[1]]]},
+ {name:"Ben Lacy",sum:"Former county prosecutor who now runs a domestic-violence legal program. Says judges should apply the law to the facts, not politics, and wants a mental-health specialty court.",
+  issues:[["Experience","Law clerk to a district judge (2017-18), assistant Washington County attorney (2018-20), and since 2020 at a legal-aid group for domestic-violence survivors, now as managing attorney. Holds a law degree and an MBA.",OWN,[S.msbaL,S.ppJ,S.wnnJ]],
+   ["Judicial approach","Calls the role apolitical: apply the law to the facts with respect, patience and humility. Describes his approach as trauma-informed.",OWN,[S.lacySite,S.msbaL,S.wnnJ]],
+   ["Bar association poll","Got 27.54% (38 of 138 votes) in the same bar poll.",OWN,[S.msbaPoll]],
+   ["Public discipline record","Says he has never been publicly disciplined and has had two traffic tickets, both paid. The official lawyer database could not be searched to confirm.",OWN,[S.msbaL]],
+   ["Endorsements","Declines all endorsements, saying he wants to owe nothing to anyone.",OWN,[S.lacySite]],
+   ["Top stated priorities","A mental-health specialty court, preparing courts for AI while keeping the humanity, careful case preparation, and courtroom respect.",OWN,[S.lacySite,S.msbaL,S.wnnJ8]]],
+  checks:[["Former Washington County prosecutor.","A news report confirms he was an assistant county attorney.","accurate"],["Past president of the county bar association.","No record found.","cant"]],
+  src:[["Campaign website",S.lacySite[1]],["Bar association questionnaire",S.msbaL[1]],["Bar association poll page",S.msbaPoll[1]]]}
+]}
+
+];
+
+const QUESTIONS=[
+ {after:"ag",qid:"amend",title:"School Fund Amendment (statewide)",what:"Sends more money to public schools from an existing state fund, about $101 per student instead of $68, starting July 2027. No tax increase.",
+  pro:"The state House voted 134 to 0 to put it on the ballot, and the state school boards association supports it.",
+  con:"A think tank warns a bad stock market could shrink the fund, and the amendment has no accountability rules.",
+  note:"Leaving it blank counts as NO."},
+ {after:"sheriff",qid:"county1",title:"County Question 1: Land and Water Bond",what:"Washington County would borrow up to $40 million to protect land for clean water, wetlands, woods, parks and wildlife, with public spending reports and a yearly audit.",
+  pro:"Two county commissioners say it keeps pace with the 2006 program, which protected about 1,900 acres.",
+  con:"The one commissioner who voted no says it focuses on rural land, away from where most people live.",
+  note:"A yes vote is a property tax increase: about $24.60 a year for 20 years on a median-value home."}
+];
+
+// one-candidate offices and info cards, in the real ballot's order (from the official sample ballot)
+const GROUPS=[
+ {after:"sheriff",id:"cty",title:"Washington County Attorney",note:"Only one candidate is running. Vote for one, or write in a name. Not researched.",seats:[["s:cty","County Attorney","Kevin M. Magnuson"]]},
+ {after:"mayor",id:"council",title:"Afton City Council",note:"Your ballot shows only your own ward, and each ward has one candidate. Pick only the ward that is on your ballot. Not researched.",seats:[["s:ward2","Council Member, Ward 2","Lucia Wroblewski"],["s:ward3","Council Member, Ward 3","Stan Ross"]]},
+ {after:"mayor",id:"flip",kind:"flip",title:"Turn your ballot over",note:"Everything below this point is on the back of the ballot."},
+ {after:"mayor",id:"school",kind:"info",title:"School Board Member, ISD 834",note:"9 candidates for 4 seats. Not covered in this guide. You can vote for up to 4, or leave it blank."},
+ {before:"judge",id:"appeals",title:"Supreme Court and Court of Appeals",note:"Each seat has only one candidate. Judges do not campaign on issues, and these were not researched.",seats:[["s:sc1","Supreme Court, Justice 1","Sarah Hennesy"],["s:sc4","Supreme Court, Justice 4","Paul Thissen"],["s:ca1","Court of Appeals, Judge 1","Elizabeth Bentley"],["s:ca7","Court of Appeals, Judge 7","Rachel Bond"],["s:ca13","Court of Appeals, Judge 13","Jeanne Cochran"],["s:ca15","Court of Appeals, Judge 15","Kevin G. Ross"],["s:ca18","Court of Appeals, Judge 18","JaPaul J. Harris"]]},
+ {after:"judge",id:"district",title:"Other District Court seats",note:"Each of these seats has only one candidate. Not researched.",seats:[["s:d1","District Court, Judge 1","Juanita C. Freeman"],["s:d2","District Court, Judge 2","Carrie A. Doom"],["s:d4","District Court, Judge 4","Suzanne M Brown"],["s:d6","District Court, Judge 6","Stoney L. Hiljus"],["s:d7","District Court, Judge 7","Viet-Hanh Winchell"],["s:d8","District Court, Judge 8","Laura A. Pietan"],["s:d9","District Court, Judge 9","Sheridan Hawley"],["s:d14","District Court, Judge 14","Justin Collins"],["s:d15","District Court, Judge 15","Thomas Robert Lehmann"],["s:d17","District Court, Judge 17","Patrick W. Flanagan"],["s:d19","District Court, Judge 19","Tricia Loehr"],["s:d22","District Court, Judge 22","Melissa Saterbak"],["s:d23","District Court, Judge 23","Catherine (Kate) McPherson"],["s:d24","District Court, Judge 24","Karin L. McCarthy"],["s:d28","District Court, Judge 28","Karen B. Schommer"],["s:d29","District Court, Judge 29","Jacob Fischmann"],["s:d32","District Court, Judge 32","Elizabeth H. Strand"],["s:d43","District Court, Judge 43","Heather Pipenhagen"],["s:d45","District Court, Judge 45","Jennifer D. Peterson"]]}
+];
+// the whole ballot, top to bottom: races, one-candidate cards, yes/no questions
+function ballotItems(){
+  const out=[];
+  RACES.forEach(r=>{
+    GROUPS.filter(g=>g.before===r.id).forEach(g=>out.push({kind:g.kind||"group",g}));
+    out.push({kind:"race",r});
+    GROUPS.filter(g=>g.after===r.id).forEach(g=>out.push({kind:g.kind||"group",g}));
+    QUESTIONS.filter(q=>q.after===r.id).forEach(q=>out.push({kind:"q",q}));
+  });
+  return out;
+}
+
+const LETTERS="ABCDE";
+let revealed=false;
+const picks={}; // the viewer's own picks: page memory only, never saved or sent
+try{localStorage.removeItem("abg-revealed")}catch(e){} // names never persist and never show on cards
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const root=$("#races"); root.innerHTML="";
+  ballotItems().forEach(item=>{
+    if(item.kind==="race"){const r=item.r;
+    const sec=document.createElement("section"); sec.className="race"; sec.setAttribute("aria-labelledby","h-"+r.id);
+    sec.innerHTML=`<div class="race-head"><h2 id="h-${r.id}">${esc(r.title)}</h2><p class="race-note">${esc(r.note)}</p>${r.bal?`<p class="race-note"><b>Balance check:</b> ${esc(r.bal)}</p>`:""}${r.info?`<p class="race-note"><b>Good to know:</b> ${esc(r.info)}</p>`:""}<button class="btn say" type="button" data-say=".race">Read this race out loud</button></div><div class="cands"></div><div class="match-box" ${hasAnswers()&&sampleFn?"":"hidden"}><button class="btn" type="button">Compare with my answers</button><p class="hint">Sends your answers and this race's notes to Claude on your own account. Nothing is saved.</p><div class="match-out" hidden></div></div>`;
+    const mb=sec.querySelector(".match-box button"); mb.onclick=()=>compareRace(r.id,sec.querySelector(".match-out"),mb);
+    const list=sec.querySelector(".cands");
+    r.cands.forEach((c,i)=>{
+      const row=document.createElement("div"); row.className="cand";
+      const picked=picks[r.id]===i;
+      row.className="cand"+(picked?" picked":"");
+      row.innerHTML=`<button class="oval pick" type="button" aria-pressed="${picked}" aria-label="Pick candidate ${LETTERS[i]}">${LETTERS[i]}</button><div class="cand-body"><div class="cand-name">Candidate ${LETTERS[i]}${picked?` <span class="pick-tag">Your pick</span>`:""}</div><p class="cand-sum">${esc(c.sum)}</p><div class="cand-actions"><button class="btn solid dd" type="button">Deep dive on ${LETTERS[i]}</button></div></div>`;
+      row.querySelector(".pick").onclick=e=>{e.stopPropagation();if(picks[r.id]===i)delete picks[r.id];else picks[r.id]=i;render()};
+      row.querySelector(".dd").onclick=e=>{e.stopPropagation();openSheet(r.id,i)};
+      row.onclick=()=>openSheet(r.id,i);
+      list.appendChild(row);
+    });
+    root.appendChild(sec);
+    return}
+    if(item.kind==="q"){const q=item.q;
+      const qs=document.createElement("section"); qs.className="race qcard";
+      qs.innerHTML=`<div class="race-head"><span class="eyebrow">Yes or no question</span><h2>${esc(q.title)}</h2>${q.pre?`<p class="race-note">${esc(q.pre)}</p>`:""}<button class="btn say" type="button" data-say=".race">Read this question out loud</button></div><div class="cand" style="grid-template-columns:1fr"><div class="cand-body"><p class="cand-sum">${esc(q.what)}</p><div class="qrow"><b>For</b><p>${esc(q.pro)}</p></div><div class="qrow"><b>Against</b><p>${esc(q.con)}</p></div><p class="race-note"><b>${esc(q.note)}</b></p><div class="yn" role="group" aria-label="Your answer">${["Yes","No"].map(v=>`<button class="yn-btn" type="button" aria-pressed="${picks[q.qid]===v}"><span class="oval" aria-hidden="true"></span>${v}</button>`).join("")}</div></div></div>`;
+      qs.querySelectorAll(".yn-btn").forEach((b,k)=>b.onclick=()=>{const v=k?"No":"Yes";if(picks[q.qid]===v)delete picks[q.qid];else picks[q.qid]=v;render()});
+      root.appendChild(qs);
+    return}
+    const g=item.g, gs=document.createElement("section");
+    if(item.kind==="flip"){gs.className="race flipcard";gs.innerHTML=`<div class="race-head"><h2>${esc(g.title)}</h2><p class="race-note">${esc(g.note)}</p></div>`;root.appendChild(gs);return}
+    if(item.kind==="info"){gs.className="race";gs.innerHTML=`<div class="race-head"><h2>${esc(g.title)}</h2><p class="race-note">${esc(g.note)}</p><button class="btn say" type="button" data-say=".race">Read this out loud</button></div>`;root.appendChild(gs);return}
+    gs.className="race singles";
+    gs.innerHTML=`<div class="race-head"><span class="eyebrow">One candidate per seat</span><h2>${esc(g.title)}</h2><p class="race-note">${esc(g.note)}</p><button class="btn say" type="button" data-say=".race">Read this out loud</button></div><div class="cands"></div>`;
+    const gl=gs.querySelector(".cands");
+    g.seats.forEach(([key,seat])=>{
+      const picked=picks[key]===0, row=document.createElement("div");
+      row.className="cand single"+(picked?" picked":"");
+      row.innerHTML=`<button class="oval pick" type="button" aria-pressed="${picked}" aria-label="Pick the one candidate for ${esc(seat)}">A</button><div class="cand-body"><div class="cand-name">${esc(seat)}${picked?` <span class="pick-tag">Your pick</span>`:""}</div><p class="cand-sum">One candidate (Candidate A).</p></div>`;
+      row.querySelector(".pick").onclick=e=>{e.stopPropagation();if(picks[key]===0)delete picks[key];else picks[key]=0;render()};
+      gl.appendChild(row);
+    });
+    root.appendChild(gs);
+  });
+  const all=cheatRows(), rows=all.filter(r=>!r[2]), total=RACES.length+QUESTIONS.length+GROUPS.reduce((n,g)=>n+(g.seats?g.seats.length:0),0);
+  $("#picksCount").textContent=rows.length?`${rows.length} of ${total} picked`:"Nothing picked yet.";
+  $("#pickList").innerHTML=all.map(([t,v,flip])=>flip?`<div class="key-row flip-row"><span>${esc(t)}</span></div>`:`<div class="key-row"><span>${esc(t)}</span><span>${esc(v)}</span></div>`).join("");
+  $("#sheetActions").hidden=!(revealed&&rows.length);
+  $("#revealBtn").textContent=revealed?"Hide names on my cheat sheet":"Show names on my cheat sheet";
+}
+function cheatRows(){ // the real ballot's order, top to bottom; a "turn over" line marks the back
+  const out=[]; let flip=null;
+  ballotItems().forEach(it=>{
+    const add=row=>{if(flip){out.push(flip);flip=null}out.push(row)};
+    if(it.kind==="race"){const r=it.r;if(picks[r.id]!==undefined){const i=picks[r.id];add([r.title,revealed?r.cands[i].name:"Candidate "+LETTERS[i]])}}
+    else if(it.kind==="q"){if(picks[it.q.qid])add([it.q.title,picks[it.q.qid]])}
+    else if(it.kind==="flip"){if(out.length)flip=["Back of the ballot","",true]}
+    else if(it.g&&it.g.seats){it.g.seats.forEach(([key,seat,name])=>{if(picks[key]===0)add([seat,revealed?name:"Candidate A"])})}
+  });
+  return out;
+}
+function cheatText(){return "My ballot notes (Nov 3, 2026)\n"+cheatRows().map(([t,v,f])=>f?"-- "+t+" --":t+": "+v).join("\n")}
+$("#copyBtn").onclick=async()=>{
+  const t=cheatText(), fb=$("#copyFallback"), done=$("#copyDone");
+  try{await navigator.clipboard.writeText(t);done.textContent="Copied. Paste it into your notes or a text message.";done.hidden=false;fb.hidden=true}
+  catch(e){fb.value=t;fb.hidden=false;fb.focus();fb.select();done.textContent="Your phone blocked the copy button. The text is selected below: press and hold, then tap Copy.";done.hidden=false}
+};
+$("#revealBtn").onclick=()=>{revealed=!revealed;render()};
+
+// ---------- deep dive sheet ----------
+let current=null; const chats={};
+let sampleFn=null, sampleChecked=false;
+const canSpeak=("speechSynthesis" in window);
+let speakingBtn=null, speakingLabel="";
+function resetSpeakBtn(){if(speakingBtn){speakingBtn.textContent=speakingLabel;speakingBtn=null}}
+function toast(msg){let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},7000)}
+function speak(t,btn){
+  if(!canSpeak){toast("Reading out loud isn't available in this app. Your phone's screen reader can read the page: VoiceOver on iPhone, TalkBack on Android.");return}
+  try{
+    if(btn&&speakingBtn===btn){speechSynthesis.cancel();resetSpeakBtn();return}
+    speechSynthesis.cancel(); resetSpeakBtn();
+    const u=new SpeechSynthesisUtterance(t); u.rate=0.95;
+    if(btn){speakingBtn=btn;speakingLabel=btn.textContent;btn.textContent="Stop reading"}
+    u.onend=u.onerror=()=>{if(speakingBtn===btn)resetSpeakBtn()};
+    speechSynthesis.speak(u);
+  }catch(e){toast("Reading out loud didn't start. Try again, or use your phone's screen reader.")}
+}
+function stopSpeak(){if(canSpeak)try{speechSynthesis.cancel()}catch(e){} resetSpeakBtn()}
+function textOf(el){const c=el.cloneNode(true);c.querySelectorAll("button,textarea,input,select,script,style,.src-line,.match-box,[hidden]").forEach(x=>x.remove());c.querySelectorAll("h1,h2,h3,.eyebrow,.cand-name,.key-row span,.qrow b,.issue-top strong").forEach(x=>x.append(". "));c.querySelectorAll("p,li,div,span").forEach(x=>x.append(" "));return c.textContent.replace(/\s+/g," ").replace(/\.\s*\./g,".").trim()}
+// Talk buttons: the browser's own speech-to-text. The browser asks the person to allow the microphone. Nothing is recorded or sent by this site.
+let rec=null, recBtn=null;
+function stopTalk(){try{rec&&rec.stop()}catch(e){} if(recBtn){recBtn.classList.remove("on");recBtn.textContent="Talk"} rec=null;recBtn=null}
+function talkHelp(){toast("The microphone isn't available. If your browser asked, tap Allow and try again. Or tap the microphone on your phone's keyboard instead, then speak.")}
+function startTalk(btn){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const box=document.querySelector(btn.dataset.target); if(!box)return;
+  if(recBtn===btn){stopTalk();return}
+  stopTalk(); stopSpeak();
+  if(!SR){talkHelp();box.focus();return}
+  try{
+    rec=new SR(); rec.lang="en-US"; rec.interimResults=true; rec.continuous=false;
+    const before=box.value?box.value.replace(/\s*$/," "):"";
+    rec.onresult=ev=>{let t="";for(const r of ev.results)t+=r[0].transcript;box.value=before+t;box.dispatchEvent(new Event("input",{bubbles:true}))};
+    rec.onerror=ev=>{const blocked=ev.error==="not-allowed"||ev.error==="service-not-allowed"||ev.error==="audio-capture";stopTalk();if(blocked)talkHelp();else toast("Didn't catch that. Tap Talk and try again.");box.focus()};
+    rec.onend=()=>{if(recBtn===btn)stopTalk()};
+    rec.start(); recBtn=btn; btn.classList.add("on"); btn.textContent="Listening… tap to stop";
+  }catch(e){stopTalk();talkHelp();box.focus()}
+}
+document.addEventListener("click",e=>{
+  const tk=e.target.closest(".talk"); if(tk){e.preventDefault();startTalk(tk);return}
+  const big=e.target.closest(".big-btn");
+  if(big){const on=document.documentElement.classList.toggle("big");document.querySelectorAll(".big-btn").forEach(b=>b.textContent=on?"Smaller text":"Bigger text");return}
+  const b=e.target.closest(".say"); if(!b)return;
+  e.stopPropagation();
+  let text="";
+  if(b.dataset.say==="visible-step"){
+    const s=[...document.querySelectorAll("#intro .step")].find(x=>!x.hidden);
+    if(s&&s.id==="stepQ"){const q=QS[qi];text=q.q+". "+(q.hint||"")+" "+q.o.map((o,i)=>(q.multi?"":"Choice "+LETTERS[i]+": ")+o+".").join(" ")+" You can also say it in your own words in the box below."}
+    else if(s) text=textOf(s);
+  }else if(b.dataset.say==="header"){text=textOf(b.closest("header"))}
+  else{const el=b.closest(b.dataset.say);if(el)text=textOf(el)}
+  if(text)speak(text,b);
+});
+
+function openSheet(raceId,idx,keepScroll){
+  const r=RACES.find(x=>x.id===raceId), c=r.cands[idx], L=LETTERS[idx];
+  current={race:raceId,idx};
+  $("#sheetOval").textContent=L;
+  $("#sheetRace").textContent=r.title;
+  $("#sheetTitle").textContent="Candidate "+L;
+  const body=$("#sheetBody");
+  const tops=topKeywords();
+  const isTop=t=>tops.some(k=>t.toLowerCase().includes(k));
+  const ordered=c.issues.map((x,i)=>[x,i]).sort((a,b)=>(isTop(b[0][0])-isTop(a[0][0]))||(a[1]-b[1])).map(x=>x[0]);
+  const issues=ordered.map(([t,txt,lab,srcs])=>{
+    let line="";
+    if(Array.isArray(srcs)&&srcs.length){
+      line=`<p class="src-line"><span class="count">${srcs.length>=3?srcs.length+" sources":srcs.length+" of 3 sources"}</span> · ${srcs.map(([n,u,lean])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>${lean?` <span class="lean">(${esc(lean)})</span>`:""}`).join(" · ")}</p>`;
+    }else if(txt){
+      line=`<p class="src-line">Source: see the list below. Point-by-point sources coming with re-research.</p>`;
+    }
+    return `<div class="issue">${isTop(t)?`<span class="top-issue">One of your top issues</span>`:""}<div class="issue-top"><strong>${esc(t)}</strong><span class="chip c-${lab}">${LABEL[lab]}</span></div>${txt?`<p>${esc(txt)}</p>`:`<p class="hint">${lab===UNCHK?"Not part of today's research yet.":"Nothing found in the sources checked."}</p>`}${line}</div>`;
+  }).join("");
+  const checks=c.checks.length?c.checks.map(([cl,f,v])=>`<div class="issue"><div class="issue-top"><strong>Claim: ${esc(cl)}</strong><span class="chip v-${v}">${VERD[v]}</span></div><p>${esc(f)}</p></div>`).join(""):`<p class="hint">No checkable claims found.</p>`;
+  const srcs=`<ul class="srcs">${c.src.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`;
+  const key=raceId+"-"+idx; chats[key]=chats[key]||[];
+  body.innerHTML=`
+   <div class="section"><p class="cand-sum">${esc(c.sum)}</p><button class="btn" type="button" id="readSum">Read this out loud</button></div>
+   <div class="section"><h3>Where they stand</h3>${issues}</div>
+   <div class="section"><h3>Fact-checks</h3>${checks}</div>
+   <div class="section"><h3>Sources</h3><p class="hint">Heads up: opening a source will usually show the candidate's name.</p>${srcs}</div>
+   <div class="section chat" id="chatBox"><h3>Ask about Candidate ${L}</h3>
+     <p class="hint" id="chatState">Answers come only from the notes on this page. The helper will not tell you who to vote for.</p>
+     <div class="starters" id="starters">${["What are their top priorities?","Where do they stand on surveillance?","What do they say about ICE?","How do they differ from the others in this race?"].map(s=>`<button class="starter" type="button">${s}</button>`).join("")}</div>
+     <div class="log" id="log"></div>
+     <form class="ask" id="askForm"><label class="hint" for="askBox">Type, tap Talk, or use your keyboard's microphone.</label><textarea id="askBox" placeholder="Ask anything about Candidate ${L}"></textarea>
+     <div class="ask-row"><button class="btn solid" type="submit" id="sendBtn">Ask</button><button class="btn talk" type="button" data-target="#askBox">Talk</button><button class="btn" type="button" id="stopBtn" hidden>Stop</button></div></form>
+   </div>`;
+  $("#readSum").onclick=e=>speak("Candidate "+L+". "+c.sum+" "+ordered.filter(x=>x[1]).map(x=>x[0]+": "+x[1]).join(" "),e.currentTarget);
+  renderLog(key);
+  body.querySelectorAll(".starter").forEach(b=>b.onclick=()=>{$("#askBox").value=b.textContent;ask(key)});
+  $("#askForm").onsubmit=e=>{e.preventDefault();ask(key)};
+  $("#scrim").hidden=false; $("#sheet").hidden=false;
+  if(!keepScroll) body.scrollTop=0;
+  document.body.style.overflow="hidden";
+  $("#closeBtn").focus();
+  checkSample();
+}
+function closeSheet(){stopSpeak();$("#scrim").hidden=true;$("#sheet").hidden=true;document.body.style.overflow="";current=null}
+$("#closeBtn").onclick=closeSheet; $("#scrim").onclick=closeSheet;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&current)closeSheet()});
+
+function renderLog(key){
+  const log=$("#log"); if(!log)return;
+  log.innerHTML="";
+  chats[key].forEach(m=>addMsg(m.role,m.content));
+}
+function addMsg(role,text){
+  const log=$("#log"); const d=document.createElement("div");
+  d.className="msg "+(role==="user"?"me":"bot"); d.textContent=text;
+  if(role!=="user"){const t=document.createElement("div");t.className="msg-tools";const b=document.createElement("button");b.type="button";b.className="mini";b.textContent="Read out loud";b.onclick=()=>speak(d.firstChild.textContent,b);t.appendChild(b);d.appendChild(t)}
+  log.appendChild(d); return d;
+}
+
+async function checkSample(){
+  if(sampleChecked){applySample();return}
+  sampleChecked=true;
+  try{ if(window.claude&&window.claude.use) sampleFn=await window.claude.use("sample") }catch(e){sampleFn=null}
+  applySample();
+  if(sampleFn&&hasAnswers()&&!$("#guide").hidden) render();
+}
+
+// ---------- first page: where you vote + quick stance questions ----------
+const QS=[
+ {id:"taxes",q:"Taxes and services",o:["Keep taxes low, even if some services get cut","Lean toward lower taxes","Keep taxes and services about where they are","Lean toward paying a bit more for better services","Pay more for better services"]},
+ {id:"growth",q:"Growth where you live",o:["Protect open land and farms, keep new building to a minimum","Mostly protect land, allow a little building","An even balance of protecting land and allowing building","Lean toward allowing more new homes and businesses","Let owners build what they want on their land"]},
+ {id:"safety",q:"Public safety",o:["More police and tougher penalties","Lean toward more police and enforcement","Keep today's balance of enforcement and prevention","Lean toward mental health and prevention programs","Mental health and prevention first"]},
+ {id:"health",q:"Health care costs",o:["A government plan that covers everyone","Lean toward more government help with costs","Keep today's mix of government and private coverage","Lean toward a private market with clearer prices","Mostly a private market, less government"]},
+ {id:"immig",q:"Immigration",o:["Strict enforcement first","Lean toward securing the border before other changes","Equal focus on border security and legal paths","Lean toward a clearer path to legal status","A path to legal status first, with less enforcement"]},
+ {id:"voting",q:"Voting rules",o:["Require a photo ID to vote","Lean toward stricter ID, with some exceptions","Keep Minnesota's current rules","Lean toward making voting a bit easier","Make voting much easier"]},
+ {id:"schools",q:"Schools",o:["Let families use public money for any school","Lean toward more school choice","Keep today's mix","Lean toward more money for public schools","Public schools first"]},
+ {id:"surv",q:"Surveillance cameras like license-plate readers",o:["Use many more of them for safety","Lean toward using more, with rules","Keep what we have, with strict limits","Lean toward cutting back on them","Get rid of them"]},
+ {id:"top",q:"Which matter most to you right now?",hint:"Pick up to two.",multi:2,o:["Taxes","Growth and land","Public safety","Health care","Immigration","Voting rules","Schools","Fraud and waste","Environment and water","Surveillance and privacy"]}
+];
+const TOPMAP={"Taxes":["tax","budget","spending"],"Growth and land":["land","growth","farmland","downtown"],"Public safety":["public safety","policing","priorities","jail","staffing"],"Health care":["health"],"Immigration":["immigration","ice"],"Voting rules":["voting","elections","voter"],"Schools":["schools"],"Fraud and waste":["fraud","waste","oversight","efficiency"],"Environment and water":["environment","water","energy"],"Surveillance and privacy":["surveillance","license-plate","body camera","privacy","civil liberties"]};
+const answers={}; // lives only in this page's memory; never saved or sent unless the viewer taps Compare
+let qi=0;
+function hasAnswers(){return Object.keys(answers).length>0}
+function answerText(q){
+  const pick=answers[q.id], own=answers[q.id+"_own"];
+  if(!pick&&!own)return "";
+  const p=pick?(Array.isArray(pick)?pick.join(", "):pick):"";
+  return q.q+": "+[p,own?`in their own words: "${own}"`:""].filter(Boolean).join("; ");
+}
+function topKeywords(){return (answers.top||[]).flatMap(t=>TOPMAP[t]||[])}
+function show(id){stopSpeak();["stepWelcome","stepWhere","stepQ"].forEach(s=>$("#"+s).hidden=(s!==id))}
+function drawQ(){
+  stopSpeak(); const q=QS[qi]; $("#qCount").textContent=`Step 2 of 2 · Question ${qi+1} of ${QS.length}`;
+  $("#qText").textContent=q.q; $("#qHint").textContent=q.hint||"Pick the one closest to you, or skip it.";
+  const box=$("#qOpts"); box.innerHTML="";
+  q.o.forEach((label,i)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="opt";
+    const on=q.multi?(answers.top||[]).includes(label):answers[q.id]===label;
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.innerHTML=`<span class="oval" aria-hidden="true">${q.multi?"✓":LETTERS[i]||""}</span><span>${esc(label)}</span>`;
+    b.onclick=()=>{
+      if(q.multi){const cur=answers.top||[];const k=cur.indexOf(label);if(k>=0)cur.splice(k,1);else if(cur.length<q.multi)cur.push(label);answers.top=cur;if(!cur.length)delete answers.top}
+      else{answers[q.id]=label}
+      drawQ();
+    };
+    box.appendChild(b);
+  });
+  $("#qNext").textContent=qi===QS.length-1?"See the ballot":"Next";
+  $("#qBack").hidden=false;
+  const own=$("#qOwn"); own.value=answers[q.id+"_own"]||"";
+  own.oninput=()=>{const v=own.value.trim(); if(v)answers[q.id+"_own"]=v; else delete answers[q.id+"_own"]};
+}
+function enterGuide(){
+  $("#intro").hidden=true; $("#guide").hidden=false;
+  const parts=QS.map(answerText).filter(Boolean);
+  $("#mine").hidden=!parts.length; $("#mineList").textContent=parts.join(" · ");
+  render(); checkSample(); window.scrollTo(0,0);
+}
+$("#startBtn").onclick=()=>show("stepWhere");
+$("#skipAllBtn").onclick=enterGuide;
+function checkTown(){ // matched here on the device; the typed town is never saved or sent
+  const v=$("#townPick").value.trim();
+  const ok=/afton|55001/i.test(v);
+  $("#townOk").hidden=!ok; $("#townNote").hidden=ok||!v;
+}
+$("#townPick").oninput=checkTown;
+$("#whereBack").onclick=()=>show("stepWelcome");
+$("#whereNext").onclick=()=>{qi=0;show("stepQ");drawQ()};
+$("#qNext").onclick=()=>{if(qi<QS.length-1){qi++;drawQ()}else enterGuide()};
+$("#qSkip").onclick=()=>{const q=QS[qi];if(q.multi)delete answers.top;else delete answers[q.id];delete answers[q.id+"_own"];if(qi<QS.length-1){qi++;drawQ()}else enterGuide()};
+$("#qBack").onclick=()=>{if(qi>0){qi--;drawQ()}else show("stepWhere")};
+$("#redoBtn").onclick=()=>{closeSheet();$("#guide").hidden=true;$("#intro").hidden=false;qi=0;show("stepQ");drawQ();window.scrollTo(0,0)};
+
+async function compareRace(raceId,out,btn){
+  if(!sampleFn||!hasAnswers())return;
+  const mine=QS.map(answerText).filter(Boolean).map(t=>"- "+t).join("\n");
+  const prompt=`You help a voter see how candidates' stated positions line up with the voter's own answers, inside Voting Stance, a party-blind guide for Afton, Minnesota, Nov 3, 2026.
+Rules: Use ONLY the NOTES. Never mention or guess party. Refer to candidates by letter only. You do not know their names. Never tell the voter how to vote; this is a match, not a recommendation. If a candidate has no stated position on something the voter cares about, say so plainly and do not count it for or against them. Give the voter's top issues more weight. Plain text, small words, short sentences, no headings or bullet symbols.
+Format: one short paragraph per candidate (2 to 3 sentences) on where their stated positions fit or differ from the voter's answers. Then one final line: "Closest on your answers: Candidate X (sure-ness N out of 100)", or "Too close to call" or "Not enough information" if that is honest. Be stingy with sure-ness; most should be under 70.
+
+VOTER'S ANSWERS:
+${mine}
+
+NOTES:
+${notesFor(raceId,-1)}`;
+  btn.disabled=true; out.hidden=false; out.textContent="Thinking...";
+  try{const {text}=await sampleFn(prompt,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=text}
+  catch(e){out.textContent=(e&&e.text?e.text+"\n\n":"")+({not_granted:"Comparing is off because Claude was not allowed for this page.",rate_limited:"Too many requests at once. Wait a minute and try again.",session_expired:"Please sign in to Claude again, then try."}[e&&e.code]||"Something went wrong. Try again in a moment.")}
+  finally{btn.disabled=false}
+}
+function applySample(){
+  const st=$("#chatState"); if(!st)return;
+  if(!sampleFn){$("#askForm").hidden=true;$("#starters").hidden=true;st.textContent="Asking questions about a candidate is coming soon. Everything else on this page works now.";}
+}
+
+function notesFor(raceId,focus){
+  const r=RACES.find(x=>x.id===raceId);
+  const lines=[`RACE: ${r.title} (${r.note})`];
+  r.cands.forEach((c,i)=>{
+    lines.push(`\nCANDIDATE ${LETTERS[i]}${i===focus?" (the one being asked about)":""}`);
+    lines.push(`Summary: ${c.sum}`);
+    c.issues.forEach(([t,txt,lab,srcs])=>lines.push(`- ${t} [${LABEL[lab]}]: ${txt||"nothing found"}${Array.isArray(srcs)&&srcs.length?` (sources, ${srcs.length} of 3: ${srcs.map(([n,u,lean])=>n+(lean?" ["+lean+"]":"")).join("; ")})`:""}`));
+    c.checks.forEach(([cl,f,v])=>lines.push(`- Fact-check: "${cl}" -> ${VERD[v]}. ${f}`));
+    c.src.forEach(([t,u])=>lines.push(`- Source: ${t} ${u}`));
+  });
+  return lines.join("\n");
+}
+function rules(raceId,focus){
+  const L=LETTERS[focus];
+  return `You are the helper inside Voting Stance, a party-blind voter guide for Afton, Minnesota (Washington County) for the November 3, 2026 general election. The person is asking about Candidate ${L} in the race below.
+
+Rules you must follow:
+1. Answer ONLY from the NOTES below. If the notes do not cover it, say "That's not in my notes," then suggest the kind of source that would have it (the candidate's website, a news questionnaire, official vote records).
+2. Never tell the person who to vote for, and never say one candidate is better or worse. You may describe how candidates differ, using the notes.
+3. Never mention, hint at, or guess any candidate's political party, even if asked. Say the guide hides party on purpose so people judge the stances.
+4. Refer to candidates by letter only. You are not given their names. If asked for a name, say names appear only on the person's own cheat sheet at the bottom of the page, for the candidates they pick.
+5. Never speak as the candidate or pretend to be them.
+6. Say where a point comes from: the candidate's own words or record, a news report, or not found. "Nothing found" means they did not say, not that they disagree.
+7. Use small words and short sentences. Keep answers to 2 to 5 sentences unless asked for more. Plain text only, no headings, no bullet symbols, no bold.
+
+NOTES:
+${notesFor(raceId,focus)}`;
+}
+
+let ctl=null;
+async function ask(key){
+  const box=$("#askBox"); const q=box.value.trim(); if(!q||!sampleFn)return;
+  const [raceId,idxS]=key.split("-"); const idx=Number(idxS);
+  const turns=chats[key];
+  turns.push({role:"user",content:q}); addMsg("user",q); box.value="";
+  const bubble=addMsg("assistant","Thinking...");
+  const send=$("#sendBtn"), stop=$("#stopBtn"); send.disabled=true; stop.hidden=false;
+  ctl=new AbortController(); stop.onclick=()=>ctl&&ctl.abort();
+  const recent=turns.slice(-10);
+  try{
+    const {text}=await sampleFn([{role:"user",content:rules(raceId,idx)},...recent],{cache:false,signal:ctl.signal,onText:({text})=>{bubble.firstChild.textContent=text}});
+    bubble.firstChild.textContent=text; turns.push({role:"assistant",content:text});
+  }catch(e){
+    const keep=e&&e.text?e.text:"";
+    const msg={cancelled:"Stopped.",not_granted:"Questions are turned off because Claude was not allowed for this page.",sampling_disabled:"Claude is not available for this account.",rate_limited:"Too many questions at once. Wait a minute and ask again.",session_expired:"Please sign in to Claude again, then ask.",refused:"The helper could not answer that. Try asking it another way."}[e&&e.code]||"Something went wrong reaching the helper. Ask again in a moment.";
+    bubble.firstChild.textContent=keep?keep+"\n\n("+msg+")":msg;
+    if(keep)turns.push({role:"assistant",content:keep}); else turns.pop();
+    if(e&&(e.code==="not_granted"||e.code==="sampling_disabled")){sampleFn=null;applySample()}
+  }finally{send.disabled=false;stop.hidden=true;ctl=null}
+}
+
+render();
+</script>
+</body>
+</html>

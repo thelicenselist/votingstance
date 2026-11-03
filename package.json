@@ -1,0 +1,11 @@
+{
+  "name": "votingstance",
+  "private": true,
+  "description": "Voting Stance: a party-blind ballot guide. It's their stance, not their names.",
+  "scripts": {
+    "test": "node tests/check.js"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.0"
+  }
+}

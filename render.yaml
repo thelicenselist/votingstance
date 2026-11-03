@@ -1,0 +1,27 @@
+# Render settings for votingstance.com: one free static site, no server, no database.
+# Render reads this file on every push to main.
+services:
+  - type: web
+    name: votingstance
+    runtime: static
+    buildCommand: echo "No build step. The site is plain files in the site folder."
+    staticPublishPath: ./site
+    headers:
+      # Only load files from this site. No outside scripts, fonts or trackers.
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'"
+      # The microphone is allowed only for this site's own Talk buttons. No camera, no location.
+      - path: /*
+        name: Permissions-Policy
+        value: "microphone=(self), camera=(), geolocation=(), interest-cohort=()"
+      # Clicking a source link does not tell the other site where you came from.
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
