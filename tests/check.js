@@ -43,6 +43,8 @@ async function run(html) {
   const problems = [];
   // Rule 1: no outside files are loaded (privacy: nobody else learns who visits).
   if (/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(html)) problems.push("loads a file from another website");
+  // Rule 7: hidden parts stay hidden on a real website (Claude's page adds this for us; a website does not).
+  if (!/\[hidden\]\{display:none !important\}/.test(html)) problems.push("hidden parts can show: missing [hidden]{display:none !important}");
   // Rule 2: nothing is saved on the device.
   if (/localStorage\.setItem|sessionStorage\.setItem|indexedDB\.open|document\.cookie\s*=/.test(html)) problems.push("saves something on the device");
 
@@ -81,13 +83,14 @@ async function run(html) {
   const html = fs.readFileSync(PAGE, "utf8");
   let failed = 0;
   const real = await run(html);
-  if (real.length) { failed++; console.log("FAIL real page:\n  " + real.join("\n  ")); } else console.log("PASS real page: all 6 rules");
+  if (real.length) { failed++; console.log("FAIL real page:\n  " + real.join("\n  ")); } else console.log("PASS real page: all 7 rules");
 
   // Prove the checks work: each fake bad page must be caught.
   const fakes = {
     "a name on a card": html.replace('sum:"Supports a government health plan', 'sum:"Flanagan supports a government health plan'),
     "an outside script": html.replace("</head>", '<script src="https://example.com/x.js"></script></head>'),
     "saving on the device": html.replace("const picks={};", 'const picks={};localStorage.setItem("x","1");'),
+    "the hidden-parts rule removed": html.replace("[hidden]{display:none !important}", ""),
     "a missing source": html.replace("[S.pfSite,S.fox9Sen,S.ref1016]", "[S.pfSite,S.notARealSource]"),
   };
   for (const [what, bad] of Object.entries(fakes)) {
