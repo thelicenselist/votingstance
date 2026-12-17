@@ -42,7 +42,11 @@ function textOf(el) {
 async function run(html) {
   const problems = [];
   // Rule 1: no outside files are loaded (privacy: nobody else learns who visits).
-  if (/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(html)) problems.push("loads a file from another website");
+  // The one allowed web address in a tag is the canonical tag naming our own site. It loads nothing.
+  const htmlNoCanonical = html.replace('<link rel="canonical" href="https://votingstance.com/">', "");
+  if (/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(htmlNoCanonical)) problems.push("loads a file from another website");
+  // Rule 8: the page names its one true address, so Google ignores the onrender.com copy.
+  if (!html.includes('<link rel="canonical" href="https://votingstance.com/">')) problems.push("missing canonical tag for https://votingstance.com/");
   // Rule 7: hidden parts stay hidden on a real website (Claude's page adds this for us; a website does not).
   if (!/\[hidden\]\{display:none !important\}/.test(html)) problems.push("hidden parts can show: missing [hidden]{display:none !important}");
   // Rule 2: nothing is saved on the device.
@@ -83,7 +87,17 @@ async function run(html) {
   const html = fs.readFileSync(PAGE, "utf8");
   let failed = 0;
   const real = await run(html);
-  if (real.length) { failed++; console.log("FAIL real page:\n  " + real.join("\n  ")); } else console.log("PASS real page: all 7 rules");
+  if (real.length) { failed++; console.log("FAIL real page:\n  " + real.join("\n  ")); } else console.log("PASS real page: all 8 rules");
+
+  // Rule 9: robots.txt lets Google in and points to the sitemap, and the sitemap lists the page.
+  const site = path.join(__dirname, "..", "site");
+  const robots = fs.existsSync(path.join(site, "robots.txt")) ? fs.readFileSync(path.join(site, "robots.txt"), "utf8") : "";
+  const sitemap = fs.existsSync(path.join(site, "sitemap.xml")) ? fs.readFileSync(path.join(site, "sitemap.xml"), "utf8") : "";
+  const searchProblems = [];
+  if (!/^Sitemap: https:\/\/votingstance\.com\/sitemap\.xml$/m.test(robots)) searchProblems.push("robots.txt does not point to the sitemap");
+  if (/^Disallow:\s*\/\s*$/m.test(robots)) searchProblems.push("robots.txt blocks the whole site");
+  if (!sitemap.includes("<loc>https://votingstance.com/</loc>")) searchProblems.push("sitemap.xml does not list https://votingstance.com/");
+  if (searchProblems.length) { failed++; console.log("FAIL search files:\n  " + searchProblems.join("\n  ")); } else console.log("PASS search files: robots.txt and sitemap.xml");
 
   // Prove the checks work: each fake bad page must be caught.
   const fakes = {
@@ -92,6 +106,8 @@ async function run(html) {
     "saving on the device": html.replace("const picks={};", 'const picks={};localStorage.setItem("x","1");'),
     "the hidden-parts rule removed": html.replace("[hidden]{display:none !important}", ""),
     "a missing source": html.replace("[S.pfSite,S.fox9Sen,S.ref1016]", "[S.pfSite,S.notARealSource]"),
+    "the canonical tag removed": html.replace('<link rel="canonical" href="https://votingstance.com/">', ""),
+    "a canonical tag to another site": html.replace('<link rel="canonical" href="https://votingstance.com/">', '<link rel="canonical" href="https://example.com/">'),
   };
   for (const [what, bad] of Object.entries(fakes)) {
     if (bad === html) { failed++; console.log("FAIL could not build fake page: " + what); continue; }
